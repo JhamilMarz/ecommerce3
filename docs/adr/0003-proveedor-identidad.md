@@ -1,6 +1,6 @@
 # 0003. Proveedor de identidad: Keycloak (OIDC)
 
-- **Estado:** Propuesto (reemplaza la elección previa de Zitadel)
+- **Estado:** Aceptado (reemplaza la elección previa de Zitadel)
 - **Fecha:** 2026-12-09
 
 ## Contexto
@@ -54,9 +54,9 @@ Zitadel se eligió primero, pero cambió de Apache 2.0 a AGPL 3.0 con la v3 (mar
 - Positivo: OIDC estándar; la API es portable a cualquier IdP OIDC.
 - Positivo: si algún día Keycloak cambiara, la gobernanza CNCF hace improbable un relicenciamiento y el fork sería viable.
 - Negativo: Keycloak consume más memoria que Zitadel o Casdoor. Aceptable; corre solo en perfil `idp` (ADR 0012) y no es necesario en modo Standalone.
-- **Abierto (decidir antes de la spec de auth):** en Keycloak los roles de un usuario son globales en el realm, no por organización.
-  - Opción A (recomendada para empezar): un usuario de staff pertenece a un solo tenant. Roles en Keycloak.
-  - Opción B: usuarios en varios tenants con roles distintos. Keycloak da autenticación y pertenencia; la asignación rol-por-tenant vive en `platform.tenant_user_roles`.
+- **Decidido (opción A):** en Keycloak los roles de un usuario son globales en el realm, no por organización. Un usuario de staff pertenece a **una sola** organización (tenant); sus roles viven en Keycloak.
+  - Si el token trae más de una organización, la API responde 403 (`Platform.AmbiguousTenant`).
+  - Descartada por ahora (opción B): usuarios en varios tenants con roles distintos, con asignación rol-por-tenant en `platform.tenant_user_roles`. Se reabre con un ADR nuevo si el negocio lo pide.
 - **Abierto:** modelo de compradores (clientes finales): ¿usuarios de la organización del tenant o un realm / organización aparte?
 
 ## Camino de escalamiento

@@ -48,7 +48,7 @@ Read, in this order:
 2. `ROADMAP.md` (what exists, what is pending, the proposed order).
 3. `docs/adr/README.md`, and every ADR that touches the capability.
 4. The two most recent specs, to copy their language, headings, status words, and criteria tags.
-5. Only the context docs the capability touches: `ContextBD.md` (schema), `ContextOCID.md` (auth, tenancy), `Notes/ApiI18nContract.md` (error codes), `Notes/Testing.md` (test rules), `ContextRuleEstructure.md` (structure). Never read `Notes/db_version1.sql` or `Notes/ManualTesting/`.
+5. Only the context docs the capability touches, using the document map in `CLAUDE.md`: `docs/platform/conventions.md`, `docs/platform/identity-tenancy.md`, `docs/platform/api-contract.md`, `docs/platform/testing.md`, and the `modules/<Module>/MODULE.md` of each module the capability touches. A new module starts from `docs/platform/module-template.md`.
 6. The existing code the capability touches. Use Grep and Glob to confirm that every name you will write in a spec exists, with the signature you expect.
 
 ## Phase 2 — Questions
@@ -64,12 +64,12 @@ Same rules as `/spec`:
 Always consider these categories:
 
 - **Scope:** what is in, what is out, what is deferred.
-- **Data:** new tables, columns, constraints, migration and seed scripts.
+- **Data:** new tables, columns, constraints, `modules/<Module>/db/NNN__slug.sql` scripts, seed data.
 - **Contract:** endpoints, request and response shapes, status codes, error codes.
-- **Security:** permissions, tenant isolation (`TenantAccess.Check`), anti-enumeration, sensitive data in logs.
-- **Integration:** which modules change; standalone and Host must keep working.
+- **Security:** permissions (`<module>.<resource>.<action>`, roles that grant them), tenant isolation (tenant only from `ITenantContext`), anti-enumeration, sensitive data in logs.
+- **Integration:** which modules change; `Contracts` interfaces or integration events used; Standalone mode and the Host must keep working.
 - **Failure cases:** what happens when a dependency (database, SMTP, ...) fails.
-- **Tests:** which acceptance criteria are `[test]`, and where the tests live.
+- **Tests:** risk class of each criterion (`[crítico]`, `[alto]`, `[normal]`, see `docs/platform/testing.md`), which are `[test]`, and where the tests live.
 - **Closed decisions:** decisions already taken that must not be reopened.
 
 Stop asking only when, **for every small spec you plan to write**, you can answer without assuming anything:
@@ -119,18 +119,19 @@ Follow the structure of `.claude/skills/spec/template.md` and the headings of th
    > **Part of:** <capability> (SPEC NN–MM)
    > **Date:** <date from session context>
    > **Objective:** <one sentence>
+   > **Context:** <the docs the implementer must read: ADRs, docs/platform/*.md, modules/<Module>/MODULE.md>
    ```
-   Translate the labels to the language of the existing specs if they use another language.
+   Keep the labels in English (the scripts parse them). Values and body in Spanish (see `CLAUDE.md`, Language).
 2. **Why** (only if not obvious).
 3. **Scope**: In, and Out. The Out list names the sibling specs that cover the excluded parts.
 4. **Data model**: concrete names, or an explicit "no new data".
 5. **Implementation plan**: 3 to 5 steps. Each step leaves the build green and ends with its tests green. Each step names exact files and names.
-6. **Acceptance criteria**: boolean checklist. Each item is tagged `[test] <test location>`, `[manual: reason]`, or `[n/a: reason]`. Tests are mandatory for authN/authZ/scope/multi-tenant, token and session lifecycle, SQL/migrations/constraints, and bug fixes. Always include build and full test-suite criteria.
+6. **Acceptance criteria**: boolean checklist. Each item has a risk class and a verification tag: `- [ ] [crítico|alto|normal] <criterion> — [test] <test location>` (or `[manual: reason]`, `[n/a: reason]`). Tests are mandatory for every `[crítico]` and `[alto]` item, and for bug fixes. Always include build, full test-suite, and `scripts/verify-rules.sh` criteria. When the spec changes a module's schema, permissions, menu, endpoints, error codes, or events, include a criterion for the `MODULE.md` update.
 7. **Decisions**: Yes/No with a reason. The first spec of the group holds the shared decisions.
 8. **Risks** (only if relevant).
 9. **What is not in this spec**.
 
-Before saving, check each spec against the hard rules in `CLAUDE.md`: module independence, stateless, `[FromBody]`, `TenantAccess.Check` plus `TenantAccessMatrixTests`, error codes in `Notes/ApiI18nContract.md`, schema change = `Notes/Scripts/` script + `ContextBD.md` in the same step, standalone and Host both working.
+Before saving, check each spec against every hard rule in `CLAUDE.md` (section Hard rules). In particular: a schema change is a `modules/<Module>/db/NNN__slug.sql` script plus the `MODULE.md` update in the same step; new error codes go in `MODULE.md`; every endpoint gets the minimum test set (rule 17).
 
 Every new spec is in Draft status. Never mark a spec as Approved. The user does that after reading it.
 

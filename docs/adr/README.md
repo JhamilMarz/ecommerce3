@@ -19,7 +19,7 @@ Registro de decisiones de arquitectura de Ecommerce3. Cada ADR explica una decis
 |-----|--------|--------|
 | [0001](0001-monolito-modular.md) | Monolito modular preparado para microservicios | Aceptado |
 | [0002](0002-plataforma-heredada.md) | Plataforma heredada y modos Standalone / Integrated | Propuesto |
-| [0003](0003-proveedor-identidad.md) | Proveedor de identidad: Keycloak (OIDC) | Propuesto |
+| [0003](0003-proveedor-identidad.md) | Proveedor de identidad: Keycloak (OIDC) | Aceptado |
 | [0004](0004-multitenancy-logico.md) | Multitenancy con aislamiento lógico | Aceptado |
 | [0005](0005-permisos-y-roles.md) | Modelo de permisos y roles | Propuesto |
 | [0006](0006-menu.md) | Menú declarado por módulo y filtrado por permisos | Propuesto |

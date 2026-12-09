@@ -74,8 +74,8 @@ if [ -n "$(git status --porcelain)" ]; then
     title=$(grep -m1 -E '^# ' "$spec" | sed -E 's/^# *(SPEC [0-9]+ *[—-] *)?//')
     objective=$(grep -m1 -E '^> \*\*Objective:\*\*' "$spec" | sed -E 's/^> \*\*Objective:\*\* *//' || true)
     modules=$( { git diff --name-only main; git ls-files --others --exclude-standard; } |
-      grep -oE '^(src/Modules/[^/]+|tests/Ecommerce\.[A-Za-z]+\.Tests)' |
-      sed -E 's#src/Modules/##; s#tests/Ecommerce\.##; s#\.Tests##' | sort -u)
+      grep -oE '^(modules/[^/]+|platform)/' |
+      sed -E 's#^modules/##; s#/$##' | sort -u)
     scope=""
     [ "$(echo "$modules" | grep -c .)" -eq 1 ] && scope="($(echo "$modules" | tr '[:upper:]' '[:lower:]'))"
     subject="$type$scope: $title (SPEC $n)"
@@ -138,7 +138,7 @@ if ! wait_ci; then
 The PR stays open. Options:
   - Flaky (Testcontainers, network): gh run rerun $run --failed, then re-run this command.
   - Real failure: fix on $branch (or ask Claude with the log above), then re-run this command.
-    Reproduce locally first: dotnet test EcommerceSystem.sln
+    Reproduce locally first: dotnet test Ecommerce.slnx
   - Give up for now: leave the PR open, or close it with gh pr close $pr.
 Full log: gh run view $run --log-failed
 EOF

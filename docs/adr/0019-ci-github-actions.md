@@ -11,6 +11,7 @@
 |----------|---------|-------|
 | `ci.yml` | PR y push a `main` | restore con caché NuGet, `dotnet format --verify-no-changes`, build con warnings como errores, tests unit + integración + arquitectura (Testcontainers funciona en `ubuntu-latest`), `scripts/verify-rules.sh`, reporte de cobertura |
 | `security.yml` | PR y semanal | `dotnet list package --vulnerable`, verificación de licencias NuGet (lista permitida, ADR 0015), gitleaks (secretos), Trivy (imagen y dependencias) |
+| `codeql.yml` | PR, push a `main` y semanal | CodeQL para C# y GitHub Actions (gratis en repositorio público) |
 | `image.yml` | push a `main` y tags | build de imagen, smoke test con compose, push a GHCR con tag SHA y semver |
 | `nightly.yml` | cron diario | tests con Keycloak real, smoke completo |
 
@@ -31,5 +32,10 @@
 
 ## Consecuencias
 
-- CodeQL es gratis solo en repositorios públicos; en privados requiere GitHub Advanced Security (pago). Alternativa gratuita: analizadores Roslyn + Trivy.
-- Plan gratuito de GitHub en repositorio privado: 2000 minutos al mes. Las pruebas con Testcontainers consumen minutos; los filtros por ruta y la caché ayudan.
+- **Repositorio público, plan gratuito** (decidido): minutos ilimitados en runners estándar de GitHub, CodeQL, secret scanning con push protection y Dependabot gratis.
+- Límites del plan gratuito: 20 jobs concurrentes, 6 h por job. Suficiente.
+- Seguridad por ser público:
+  - Activar secret scanning y push protection.
+  - Nunca secretos reales en el repositorio. El realm de Keycloak versionado solo tiene usuarios y contraseñas de desarrollo.
+  - Workflows con `permissions:` mínimos; `pull_request` (no `pull_request_target`) para PRs de forks, que no reciben secretos.
+  - Exigir aprobación para workflows de contribuidores externos.

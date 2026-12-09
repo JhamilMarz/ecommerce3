@@ -22,27 +22,26 @@ The prompt gives you commands to run, not pasted text:
 
 ## Token discipline
 
-Do not read the codebase broadly. Read the spec, `CLAUDE.md`, the diff, and the tests that prove each criterion. Open a full file only when the diff is not enough to judge a criterion. Never read `Notes/db_version1.sql` or `Notes/ManualTesting/`.
+Do not read the codebase broadly. Read the spec, `CLAUDE.md`, the diff, and the tests that prove each criterion. Read the docs in the spec's `Context` line only when a criterion references them. Open a full file only when the diff is not enough to judge a criterion.
 
 ## Round 1 — Full verification
 
 1. **Context.** Read `CLAUDE.md` and the spec in full. Read other docs only when a criterion references them.
 2. **Branch.** Confirm `git branch --show-current` is `spec-NN-slug`. If not, stop with `REJECTED: wrong branch`.
-3. **Change set.** Run `git diff main --stat` and `git status --short`. Read `git diff main -- src tests Notes ContextBD.md`, and read untracked files in full.
+3. **Change set.** Run `git diff main --stat` and `git status --short`. Read `git diff main -- platform modules host tests docker`, and read untracked files in full.
 4. **Mechanical rules.** Run `scripts/verify-rules.sh`. Each `FAIL` is a blocking deviation. Each `WARN` needs your judgment: blocking only if it is a real violation.
-5. **Build and tests.** Run:
-   - `dotnet build EcommerceSystem.sln --nologo -v q 2>&1 | grep -E "error|Build succeeded|FAILED" | head -n 30`
-   - `dotnet test EcommerceSystem.sln --nologo -v q 2>&1 | grep -E "^\s*Failed [A-Z][A-Za-z0-9_.]+|Passed!|Failed!|error" | head -n 60`
-   Record exact counts and failing test names. Do not paste full output.
+5. **Build and tests.** Run the filtered build and test commands from `CLAUDE.md` (Commands). Record exact counts and failing test names. Do not paste full output.
 6. **Acceptance criteria.** For each criterion:
-   - `[test]`: find the test that proves it, and read it. It must assert the exact behavior: the status code, the error code, the database state, the side effect. A test that exists but asserts something weaker (only "not 500", only "not null") is `FAIL`. A missing test is `FAIL`.
+   - `[test]`: find the test that proves it, and read it. It must assert the exact behavior: the status code, the error code, the database state, the side effect. A test that exists but asserts something weaker (only "not 500", only "not null") is `FAIL`. A missing test is `FAIL`. For `[crítico]` criteria, the test must assert status code, error code, and database state where they apply.
    - `[manual: ...]` and `[n/a: ...]`: check what you can statically (file exists, doc updated, entry added). Mark the rest `MANUAL`.
 7. **Plan steps.** For each step, confirm the files, types, endpoints, and codes it names exist and behave as the spec says.
-8. **Rules the script cannot judge:**
+8. **Rules the script cannot judge:** every hard rule in `CLAUDE.md` tagged [review]. In particular:
    - Stateless: no session, no local-disk business data, no in-memory cache needed for correctness.
-   - Tenant isolation: the tenant comes from the JWT; tenant-scoped queries filter by tenant.
-   - Error handling: expected failures return `EcommerceApplicationResult` with a stable code; no sensitive data (passwords, tokens) in logs or responses.
-   - The module still runs standalone and inside `Ecommerce.Host` (both `Program.cs` compile and map the module).
+   - Tenant isolation: the tenant comes from `ITenantContext`; tenant-scoped entities implement `ITenantScoped`; each endpoint has a tenant-isolation test.
+   - Error handling: expected failures return `Result<T>` with a stable code documented in `MODULE.md`; no sensitive data in logs or responses.
+   - The module runs in Standalone mode (its tests use `ModuleTestHost`) and inside `Ecommerce.Host`.
+   - `MODULE.md` matches the change (schema, permissions, menu, endpoints, error codes, events).
+   - New NuGet packages: version in `Directory.Packages.props`, license allowed by ADR 0015.
 9. **Scope creep.** List changes no plan step asks for. They are blocking only if they change behavior.
 
 ## Round 2 and later — Incremental verification

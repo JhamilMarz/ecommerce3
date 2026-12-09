@@ -15,11 +15,11 @@ Se quiere desarrollar un módulo en otra carpeta o repositorio, con todo lo suyo
 modules/Products/
   MODULE.md                    # contexto del módulo (ADR 0017)
   src/
-    Products.Contracts/
-    Products.Core/
-    Products.Api/              # expone ProductsModule : IModule
+    Ecommerce.Products.Contracts/
+    Ecommerce.Products.Core/
+    Ecommerce.Products.Api/    # expone ProductsModule : IModule
   tests/
-    Products.Tests/            # unit + integración, solo módulo + plataforma
+    Ecommerce.Products.Tests/  # unit + integración, solo módulo + plataforma
   db/
     001__create_product.sql
 ```
@@ -34,7 +34,7 @@ tests/           # transversales: Architecture.Tests, Host.SmokeTests
 docker/          # init de postgres, realm de keycloak
 scripts/         # verify-rules.sh y herramientas genéricas
 docs/            # adr/, platform/
-Directory.Build.props, Directory.Packages.props, Ecommerce.sln
+Directory.Build.props, Directory.Packages.props, Ecommerce.slnx
 ```
 
 ### Contrato de un módulo
@@ -53,7 +53,7 @@ Directory.Build.props, Directory.Packages.props, Ecommerce.sln
 
 | Método | Cuándo |
 |--------|--------|
-| **Copiar `modules/<M>/`** + 1 línea en el Host (`.AddModule<ProductsModule>()`) + agregar proyectos a la `.sln` | Simple, una vez. Recomendado al inicio |
+| **Copiar `modules/<M>/`** + 1 línea en el Host (`.AddModule<ProductsModule>()`) + agregar proyectos a `Ecommerce.slnx` | Simple, una vez. Recomendado al inicio |
 | `git subtree add/pull` | Si el módulo sigue evolucionando en su repo y se quiere conservar historial |
 | Paquete NuGet del módulo | Equipos separados a escala; el Host referencia versiones |
 
@@ -63,7 +63,7 @@ Regla: tras integrar por copia, la fuente de verdad es este repositorio. No se e
 
 - `scripts/verify-rules.sh` descubre los módulos por convención (`modules/*/`), nunca por nombre. Las reglas de esquema, códigos de error y dependencias se evalúan por módulo con su `MODULE.md` y su `db/`.
 - El mismo script viaja en la plantilla de módulo, así el módulo cumple las reglas antes de llegar aquí.
-- Un `scripts/add-module.sh <ruta>` (futuro) puede automatizar copia, `.sln` y registro.
+- Un `scripts/add-module.sh <ruta>` (futuro) puede automatizar copia, `Ecommerce.slnx` y registro.
 
 ## Consecuencias
 

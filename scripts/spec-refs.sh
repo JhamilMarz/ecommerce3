@@ -22,9 +22,9 @@ if [ -z "$spec" ]; then
   exit 1
 fi
 
-# Where real names live: every tracked file except specs, roadmap, ADRs and frozen manual tests,
+# Where real names live: every tracked file except specs, roadmap, docs and module docs,
 # which would match the spec's own wording.
-search_paths=(. ':(exclude)specs' ':(exclude)ROADMAP.md' ':(exclude)docs/adr' ':(exclude)Notes/ManualTesting')
+search_paths=(. ':(exclude)specs' ':(exclude)ROADMAP.md' ':(exclude)docs' ':(exclude,glob)modules/*/MODULE.md')
 
 header_value() {
   grep -m1 -E "^> \*\*$1:\*\*" "$spec" | sed -E "s/^> \*\*$1:\*\* *//" || true

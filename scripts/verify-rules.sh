@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# Mechanical check of the CLAUDE.md hard rules on the current branch's changes against main
+# Mechanical check of the CLAUDE.md hard rules on the current branch's changes against a base branch
 # (committed, uncommitted and untracked). Heuristic: FAIL = almost certainly a violation,
 # WARN = needs a human/verifier look.
+#
+# Generic by design (ADR 0016): modules are discovered by convention (modules/*/), never by name,
+# so the same script works in this repository and in an isolated module repository.
+#
 # Usage: scripts/verify-rules.sh [base-branch]   (default: main)
 # Exit code: 1 if any FAIL, else 0.
 set -uo pipefail
@@ -23,6 +27,7 @@ fi
 added_files=$( { git diff --name-only --diff-filter=A "$base"; git ls-files --others --exclude-standard; } | sort -u)
 
 has_changed() { echo "$changed" | grep -qxF -- "$1"; }
+on_base() { git cat-file -e "$base:$1" 2>/dev/null; }
 
 # Added lines of a file (whole file if untracked).
 added_lines() {
@@ -33,109 +38,128 @@ added_lines() {
   fi
 }
 
+# Module name of a path under modules/<Module>/, empty otherwise.
+module_of() { echo "$1" | sed -nE 's#^modules/([^/]+)/.*#\1#p'; }
+
+all_modules=$(ls -d modules/*/ 2>/dev/null | sed -E 's#modules/##; s#/$##')
+
 echo "Base: $base"
 echo "Changed files: $(echo "$changed" | wc -l | tr -d ' ')"
+echo "Modules: $(echo "$all_modules" | paste -sd' ' -)"
 echo
 
-# 1. Module independence: no reference to another module.
-for f in $(echo "$changed" | grep -E '^src/Modules/[^/]+/.*\.(cs|csproj)$'); do
-  module=$(echo "$f" | cut -d/ -f3)
-  others=$(ls src/Modules | grep -vxF "$module" | paste -sd'|' -)
+# Rule 1. Module independence: a module references only platform and other modules' Contracts.
+for f in $(echo "$changed" | grep -E '^modules/[^/]+/.*\.(cs|csproj)$'); do
+  [ -f "$f" ] || continue
+  module=$(module_of "$f")
+  others=$(echo "$all_modules" | grep -vxF "$module" | paste -sd'|' -)
   [ -z "$others" ] && continue
-  if added_lines "$f" | grep -qE "Ecommerce\.($others)\b|Modules[/\\\\]($others)[/\\\\]"; then
-    fail "module independence: $f references another module ($others)"
+  # Any reference to Ecommerce.<Other>.<Layer> where Layer is not Contracts.
+  refs=$(added_lines "$f" | grep -oE "Ecommerce\.($others)\.[A-Za-z]+" | grep -vE '\.Contracts$' | sort -u)
+  # Project references to another module's folder that are not its Contracts project.
+  if [[ "$f" == *.csproj ]]; then
+    refs+=$'\n'$(added_lines "$f" | grep -oE "modules[/\\\\]($others)[/\\\\][^\"]+" | grep -vE '\.Contracts\.csproj$')
   fi
-done
-for f in $(echo "$changed" | grep -E '^tests/.*\.csproj$'); do
-  case "$f" in
-    tests/Ecommerce.TestSupport/*)
-      grep -qE 'Modules[/\\]' "$f" && fail "test independence: $f (TestSupport) references a module" ;;
-    tests/Ecommerce.Products.Tests/*)
-      grep -qE 'Identity' "$f" && fail "test independence: $f (Products.Tests) references Identity" ;;
-  esac
+  while read -r ref; do
+    [ -n "$ref" ] && fail "module independence (rule 1): $f references $ref"
+  done <<< "$refs"
 done
 
-# True if the endpoint takes a TenantId from the caller: a TenantId property in the feature's
-# Request DTO, a {tenantId} route segment, or a Guid tenantId lambda parameter (route/query).
-# A tenantId read from the JWT claim (e.g. `out var tenantId`, `out Guid tenantId`) does not count.
-receives_tenant_id() {
-  local f=$1 d
-  d=$(dirname "$f")
-  grep -qsE '\bTenantId\b' "$d"/*Request.cs && return 0
-  grep -qiE '\{tenantId' "$f" && return 0
-  grep -E '\bGuid\??\s+tenantId\b' "$f" | grep -qvE '\bout\s+Guid' && return 0
-  return 1
-}
-
-# 2. Endpoints: [FromBody] on request DTOs, WithName/WithSummary, tenant check.
-for f in $(echo "$changed" | grep -E 'Endpoint\.cs$'); do
+# Rules 7, 8, 9. Endpoints.
+for f in $(echo "$changed" | grep -E '^modules/[^/]+/src/.*Endpoint\.cs$'); do
   [ -f "$f" ] || continue
   while IFS=: read -r line text; do
     [ -z "$line" ] && continue
-    echo "$text" | grep -q '\[FromBody\]' || fail "[FromBody] missing: $f:$line"
+    echo "$text" | grep -q '\[FromBody\]' || fail "[FromBody] missing (rule 7): $f:$line"
   done < <(grep -nE '\b[A-Z][A-Za-z0-9]*Request request\b' "$f")
   if grep -qE '\.Map(Get|Post|Put|Patch|Delete)\(' "$f"; then
-    grep -q '\.WithName(' "$f" || fail "endpoint without .WithName: $f"
-    grep -q '\.WithSummary(' "$f" || fail "endpoint without .WithSummary: $f"
+    grep -q '\.WithName(' "$f" || fail "endpoint without .WithName (rule 8): $f"
+    grep -q '\.WithSummary(' "$f" || fail "endpoint without .WithSummary (rule 8): $f"
+    grep -qE '\.(RequirePermission|AllowAnonymous)\(' "$f" ||
+      fail "endpoint without .RequirePermission or .AllowAnonymous (rule 8): $f"
   fi
-  if receives_tenant_id "$f"; then
-    if grep -q 'TenantAccess\.Check' "$f"; then
-      has_changed tests/Ecommerce.Identity.Tests/Integration/Authorization/TenantAccessMatrixTests.cs ||
-        warn "tenant endpoint changed but TenantAccessMatrixTests.cs did not: $f (check the matrix entry)"
-    elif grep -qE '\.(RequirePermission|RequireAuthorization)\(' "$f"; then
-      fail "endpoint receives TenantId without TenantAccess.Check: $f"
-    else
-      warn "anonymous endpoint receives TenantId (pre-auth, no JWT to check against?): $f"
-    fi
+  # Tenant id received from the caller: route segment, lambda parameter, or header.
+  if grep -qiE '\{tenantId|\bGuid\??\s+tenantId\b|X-Tenant' "$f"; then
+    fail "module endpoint receives a tenant id (rule 9): $f"
   fi
 done
-
-# 3. Handlers never return raw Results.*
-for f in $(echo "$changed" | grep -E 'Handler\.cs$'); do
+for f in $(echo "$changed" | grep -E '^modules/[^/]+/src/.*Request\.cs$'); do
   [ -f "$f" ] || continue
-  added_lines "$f" | grep -qE '\bResults\.(Ok|BadRequest|NotFound|Problem|StatusCode|Created|NoContent|Unauthorized|Forbid)' &&
-    fail "handler returns raw Results.*: $f"
+  grep -qE '\bTenantId\b' "$f" && fail "request DTO carries TenantId (rule 9): $f"
 done
 
-# 4. New handlers registered in the module's DependencyInjection.cs.
-for f in $(echo "$added_files" | grep -E '^src/Modules/[^/]+/.*Handler\.cs$'); do
+# Rule 10. Handlers return Result<T>, never Results.* / IResult.
+for f in $(echo "$changed" | grep -E '^modules/[^/]+/src/.*Handler\.cs$'); do
   [ -f "$f" ] || continue
-  module_dir=$(echo "$f" | cut -d/ -f1-4)
-  di=$(find "$module_dir" -name DependencyInjection.cs -path '*Infrastructure*' | head -n 1)
-  for cls in $(grep -oE 'class [A-Z][A-Za-z0-9]*Handler\b' "$f" | awk '{print $2}'); do
-    [ -n "$di" ] && grep -qw "$cls" "$di" || fail "handler not registered in DI: $cls ($f)"
-  done
+  added_lines "$f" | grep -qE '\bResults\.[A-Z]|\bTypedResults\.|\bIResult\b' &&
+    fail "handler returns Results.* / IResult (rule 10): $f"
 done
 
-# 5. Static mutable state (heuristic).
-for f in $(echo "$changed" | grep -E '^src/.*\.cs$'); do
+# Rule 12. Modules never read claims or auth headers.
+for f in $(echo "$changed" | grep -E '^modules/[^/]+/src/.*\.cs$'); do
+  [ -f "$f" ] || continue
+  added_lines "$f" | grep -qE 'HttpContext\.User|ClaimsPrincipal|\.Claims\b|FindFirst(Value)?\(|Headers\["Authorization"\]' &&
+    fail "module reads claims or auth headers; use ICurrentUser / ITenantContext (rule 12): $f"
+done
+
+# Rule 13. Static mutable state (heuristic) in platform, modules and host.
+for f in $(echo "$changed" | grep -E '^(platform|modules|host)/.*/src/.*\.cs$|^host/.*\.cs$'); do
   [ -f "$f" ] || continue
   while IFS= read -r l; do
-    [ -n "$l" ] && warn "static mutable field? $f: $(echo "$l" | sed 's/^ *//')"
+    [ -n "$l" ] && warn "static mutable field? (rule 13) $f: $(echo "$l" | sed 's/^ *//')"
   done < <(added_lines "$f" | grep -E '^\s*(public|private|internal|protected)?\s*static\s' |
-    grep -vE '\b(readonly|const|class|record|struct|interface|enum|extern)\b|\(|=>')
+    grep -vE '\b(readonly|const|class|record|struct|interface|enum|extern|partial)\b|\(|=>')
+  added_lines "$f" | grep -qE '\bIMemoryCache\b|\bMemoryCache\b' &&
+    warn "direct IMemoryCache use; use the platform HybridCache helper (rule 13): $f"
 done
 
-# 6. Schema scripts: ContextBD.md updated, numbering sequential and unique.
-new_schema=$(echo "$added_files" | grep -E '^Notes/Scripts/[0-9]{3}__.*\.sql$' || true)
-if [ -n "$new_schema" ] && ! has_changed ContextBD.md; then
-  fail "schema script added without ContextBD.md update: $(echo "$new_schema" | paste -sd' ' -)"
-fi
-dupes=$(ls Notes/Scripts | grep -oE '^[0-9]{3}' | sort | uniq -d)
-[ -n "$dupes" ] && fail "duplicate script numbers in Notes/Scripts: $dupes"
-base_max=$(git ls-tree --name-only "$base" Notes/Scripts/ | sed 's#.*/##' | grep -oE '^[0-9]{3}' | sort -n | tail -n 1)
-expected=$((10#${base_max:-0} + 1))
-for n in $(echo "$added_files" | grep -E '^Notes/Scripts/[0-9]{3}' | sed 's#.*/##' | grep -oE '^[0-9]{3}' | sort -n); do
-  [ $((10#$n)) -eq "$expected" ] || fail "script number $n out of sequence (expected $(printf '%03d' "$expected"))"
-  expected=$((expected + 1))
-done
-
-# 7. New error codes documented in the i18n contract.
-for f in $(echo "$changed" | grep -E '^src/Modules/.*\.cs$'); do
-  [ -f "$f" ] || continue
-  for code in $(added_lines "$f" | grep -oE '"(Identity|Products|Server)\.[A-Z][A-Za-z]+"' | tr -d '"' | sort -u); do
-    grep -qF "$code" Notes/ApiI18nContract.md || fail "error code not in Notes/ApiI18nContract.md: $code ($f)"
+# Rule 5. Schema scripts per module: sequential, unique, never edited once on base, MODULE.md updated.
+for module in $all_modules; do
+  dir="modules/$module/db"
+  [ -d "$dir" ] || continue
+  dupes=$(ls "$dir" | grep -oE '^[0-9]{3}' | sort | uniq -d)
+  [ -n "$dupes" ] && fail "duplicate script numbers in $dir: $dupes"
+  for f in $(echo "$changed" | grep -E "^$dir/[0-9]{3}__.*\.sql$"); do
+    echo "$added_files" | grep -qxF "$f" || { on_base "$f" && fail "script already on $base was edited (rule 5): $f"; }
   done
+  new=$(echo "$added_files" | grep -E "^$dir/[0-9]{3}__.*\.sql$" || true)
+  [ -z "$new" ] && continue
+  has_changed "modules/$module/MODULE.md" || fail "schema script added without MODULE.md update (rule 5): $(echo "$new" | paste -sd' ' -)"
+  base_max=$(git ls-tree --name-only "$base" "$dir/" 2>/dev/null | sed 's#.*/##' | grep -oE '^[0-9]{3}' | sort -n | tail -n 1)
+  expected=$((10#${base_max:-0} + 1))
+  for n in $(echo "$new" | sed 's#.*/##' | grep -oE '^[0-9]{3}' | sort -n); do
+    [ $((10#$n)) -eq "$expected" ] || fail "script number $n out of sequence in $dir (expected $(printf '%03d' "$expected"))"
+    expected=$((expected + 1))
+  done
+done
+for f in $(echo "$changed" | grep -E '\.sql$' | grep -vE '^modules/[^/]+/db/[0-9]{3}__[a-z0-9_]+\.sql$|^docker/'); do
+  fail "SQL script outside modules/<Module>/db/NNN__slug.sql (rule 5): $f"
+done
+
+# Rule 11. New error codes documented (module: MODULE.md; platform: docs/platform/api-contract.md).
+for f in $(echo "$changed" | grep -E '^(modules/[^/]+|platform)/src/.*\.cs$'); do
+  [ -f "$f" ] || continue
+  module=$(module_of "$f")
+  if [ -n "$module" ]; then
+    prefix="$module"; doc="modules/$module/MODULE.md"
+  else
+    prefix="Platform"; doc="docs/platform/api-contract.md"
+  fi
+  for code in $(added_lines "$f" | grep -oE "\"$prefix\.[A-Z][A-Za-z]+\"" | tr -d '"' | sort -u); do
+    grep -qsF "$code" "$doc" || fail "error code not documented in $doc (rule 11): $code ($f)"
+  done
+done
+
+# Rule 16. NuGet versions only in Directory.Packages.props.
+for f in $(echo "$changed" | grep -E '\.csproj$'); do
+  [ -f "$f" ] || continue
+  added_lines "$f" | grep -qE '<PackageReference[^>]*Version=' &&
+    fail "PackageReference with Version in a .csproj; use Directory.Packages.props (rule 16): $f"
+done
+
+# Every module has a MODULE.md.
+for module in $all_modules; do
+  [ -f "modules/$module/MODULE.md" ] || fail "modules/$module has no MODULE.md"
 done
 
 echo

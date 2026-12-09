@@ -17,7 +17,7 @@ Today's date (use it for the `Audited` header line, never guess it):
 
 A spec is a contract for the `spec-implementer` agent, which follows it literally and makes no decisions. A spec written weeks ago can name files, methods, columns, or error codes that changed since. This skill finds those problems **before** approval, so the implementer does not stop with a GAP halfway.
 
-**Token discipline.** Do not read the codebase broadly. A script does the mechanical checks first. You read only the spec, `CLAUDE.md`, and the files the script flags. Read anything else only to resolve a specific finding.
+**Token discipline.** Do not read the codebase broadly. A script does the mechanical checks first. You read only the spec, `CLAUDE.md`, the docs in the spec's `Context` line, and the files the script flags. Read anything else only to resolve a specific finding.
 
 Reply in the language of the user's prompt. Edit the spec in its own language.
 
@@ -50,8 +50,8 @@ Read the spec in full and `CLAUDE.md`. Then:
    - **Stale:** the spec uses it as if it existed. Grep for a likely rename (same stem, similar name). Record the finding with the current name as evidence, or as "removed" if nothing matches.
    - Names created by a Draft dependency (e.g. a type introduced by another unimplemented spec) are a dependency finding, not a stale name.
 4. **Plan determinism.** For each implementation step, check that it names exact files, types, endpoints, status codes, and error codes. Each place where the implementer would have to choose is a finding.
-5. **Acceptance criteria.** Each criterion is boolean and tagged `[test] <location>`, `[manual: reason]`, or `[n/a: reason]`. Tests are mandatory for authN/authZ/scope/multi-tenant, token and session lifecycle, SQL/migrations/constraints, and bug fixes (`CLAUDE.md`, Testing).
-6. **Hard rules** in the plan: module independence, stateless, `[FromBody]`, `TenantAccess.Check` plus `TenantAccessMatrixTests` for endpoints that receive a `TenantId`, schema change = next-numbered `Notes/Scripts/` script plus `ContextBD.md` in the same step, error codes in `Notes/ApiI18nContract.md`. Check the next free script number with `ls Notes/Scripts/`.
+5. **Acceptance criteria.** Each criterion is boolean, has a risk class (`[crítico]`, `[alto]`, `[normal]`) and a tag `[test] <location>`, `[manual: reason]`, or `[n/a: reason]`. Tests are mandatory for every `[crítico]` and `[alto]` item and for bug fixes (`docs/platform/testing.md`). A criterion in the wrong risk class is a finding (auth, permissions, tenant, money, business states, SQL are always `[crítico]`).
+6. **Hard rules** in the plan: check every rule in `CLAUDE.md` (section Hard rules). For schema changes, check the next free script number with `ls modules/<Module>/db/`, and that `MODULE.md` is updated in the same step.
 7. **Size.** If the plan has more than about 8 steps, or touches several unrelated areas, say so. Suggest redesigning it with `/spec-plan "<capability>, redesign of SPEC NN"`. Do not split it here.
 
 ## Phase 4 — Report findings

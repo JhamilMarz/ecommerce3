@@ -47,8 +47,8 @@ Ignore `specs/reports/` except to append your own report with `scripts/spec-repo
 
 1. `CLAUDE.md`.
 2. The spec, in full.
-3. Only the docs the spec references: `ContextBD.md`, `Notes/ApiI18nContract.md`, `Notes/Testing.md`, `ContextRuleEstructure.md`, ADRs in `docs/adr/`. Never read `Notes/db_version1.sql` or `Notes/ManualTesting/`.
-4. The existing code you will change, and one neighboring feature of the same kind to copy its style. `Products` is the pattern module.
+3. Only the docs in the spec's `Context` header line (ADRs, `docs/platform/*.md`, `modules/<Module>/MODULE.md`). Always `docs/platform/conventions.md` and `docs/platform/testing.md`.
+4. The existing code you will change, and one neighboring feature of the same kind to copy its style. `modules/Products` is the pattern module once it exists.
 
 ## Phase 4 — Implement
 
@@ -58,28 +58,22 @@ For each step:
 
 1. Implement exactly what the step says.
 2. Write the tests for every `[test]` acceptance criterion the step closes, in the location the criterion names.
-3. Run `dotnet build EcommerceSystem.sln`. Fix your own errors before the next step.
+3. Run the build command from `CLAUDE.md` (Commands). Fix your own errors before the next step.
 
 After the last step, run the full test suite once (Docker is required). Fix your own failures. Do not repeat a green run: one passing run of the full suite is enough.
 
-Filter command output to save tokens:
-
-- `dotnet build EcommerceSystem.sln --nologo -v q 2>&1 | grep -E "error|Build succeeded|FAILED" | head -n 30`
-- `dotnet test EcommerceSystem.sln --nologo -v q 2>&1 | grep -E "^\s*Failed [A-Z][A-Za-z0-9_.]+|Passed!|Failed!|error" | head -n 60`
-- To debug one failing test, run only that test: `dotnet test <project> --filter "FullyQualifiedName~<TestName>"`.
+Use the filtered build and test commands from `CLAUDE.md` (Commands) to save tokens. To debug one failing test, run only that test.
 
 ### Rules
 
 - **Implement what the spec says.** If something in the spec looks suboptimal, implement it anyway and add an observation to the report. Changes to the spec belong in the spec, not in the code.
 - **Out of scope:** do not implement anything the plan does not ask for, even small improvements. Add it to the report as an observation for a future spec.
 - **Ambiguity:** if the spec leaves a choice open (a name, a location, a behavior, a status code, an error code, a transaction boundary), or the code contradicts the spec, stop at that step. Do not improvise. Report a `GAP` with 2 or 3 concrete options and your recommendation.
-- **Conventions** from `CLAUDE.md`, always:
-  - Handler + injected `IValidator<T>` + `EcommerceApplicationResult<T>` + `.ToMinimalApiResult()`. Never raw `Results.*` from a handler.
-  - `[FromBody]` on the request DTO in every endpoint lambda.
-  - Endpoints that receive a `TenantId` call `TenantAccess.Check` and get an entry in `TenantAccessMatrixTests`.
-  - A schema change is a new `Notes/Scripts/NNN__slug.sql` (next number after the highest existing) plus the `ContextBD.md` update, in the same step.
-  - New error codes go in `Notes/ApiI18nContract.md`.
-  - No reference between modules. The module must still run standalone and inside `Ecommerce.Host`.
+- **Hard rules:** follow every rule in `CLAUDE.md` (section Hard rules) and the patterns in `docs/platform/conventions.md`. In particular:
+  - A schema change is a new `modules/<Module>/db/NNN__slug.sql` (next number in that module) plus the `MODULE.md` update, in the same step.
+  - New error codes, permissions, menu entries, endpoints, and events go in the module's `MODULE.md`.
+  - No reference to another module's `Core` or `Api`. The module must still run in Standalone mode and inside `Ecommerce.Host`.
+  - Run `scripts/verify-rules.sh` before the report; fix every `FAIL` you caused.
 - **Tests:** never weaken, skip, or delete an existing test to get green. If an existing test fails because the spec changes that behavior on purpose, update it and say so in the report.
 - **Git:** never commit, push, stash, reset, or change branches except as described in Phase 2.
 - **Spec file:** never edit the spec or change its status.
@@ -91,7 +85,7 @@ When the prompt includes corrections from `spec-verifier`:
 - Fix only the listed deviations, as the correction instruction says.
 - Do not refactor or change anything else.
 - If a correction contradicts the spec, do not apply it. Report it as a `GAP`.
-- Run `dotnet build` and `dotnet test EcommerceSystem.sln` again.
+- Run the build and test commands from `CLAUDE.md` again.
 - The corrections come as a command (`scripts/spec-report.sh last <NN> Verifier "Deviations (blocking)"`). Run it to read them.
 
 ## Report

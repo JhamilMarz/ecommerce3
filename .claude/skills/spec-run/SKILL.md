@@ -138,7 +138,7 @@ The last entry of the file always shows where the run is. If a run ends without 
 
 If `--verifier` was given, use that model for **every** round, with the agent's default effort. Otherwise choose the round 1 model from the spec (read its header, scope, and plan step titles; you do not need the full text):
 
-- **opus** if the spec touches any of: authentication, authorization, permissions, tenants or tenant isolation, data scoping, tokens, sessions, passwords, SQL scripts in `Notes/Scripts/`, constraints, or security-sensitive data.
+- **opus** if the spec has any `[crítico]` acceptance criterion, or touches any of: authentication, authorization, permissions, tenants or tenant isolation, data scoping, tokens, sessions, passwords, SQL scripts in `modules/*/db/`, constraints, money, or security-sensitive data.
 - **sonnet** for everything else (docs, infrastructure, configuration, plain CRUD, refactors without behavior change).
 
 **Round 2 and later** always use `sonnet` with `effort: medium` (unless `--verifier` was given). Those rounds only check that listed deviations are fixed and that the suite stays green, on a small diff; round 1 has already done the full review on the chosen model.
