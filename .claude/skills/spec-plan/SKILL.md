@@ -1,0 +1,161 @@
+---
+name: spec-plan
+description: Designs a capability through clarifying questions (like /spec) and writes it as several small specs instead of one medium spec. If an existing spec is the starting point (e.g. a redesign), it is read as context. Use before implementing a feature with /spec-run.
+disable-model-invocation: true
+argument-hint: '<capability description>'
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(grep:*), Bash(ls:*), Bash(cat:*), Bash(date:*), Bash(git log:*), Bash(git status:*)
+---
+
+# /spec-plan — Capability planner that writes small specs
+
+## Session context
+
+Today's date (use it for every spec header, never guess it):
+!`date +%F`
+
+Existing specs and their status:
+!`grep -H -m1 -E "\*\*(Status|Estado):\*\*" specs/*.md 2>/dev/null || echo "No specs yet"`
+
+---
+
+This skill follows the same method as `/spec`: **ask before writing, never assume, never write code.** The difference is the output. Instead of one medium spec, it writes **several small specs**. Each small spec is implemented by the `spec-implementer` agent, audited by the `spec-verifier` agent, and merged as its own pull request through `/spec-run`.
+
+The implementer follows the spec literally and makes no design decisions. Every decision must therefore be in the spec. A gap in the spec becomes a blocked implementation later.
+
+Reply in the language of the user's prompt. Write the specs in the language of the existing specs.
+
+## Arguments
+
+`$ARGUMENTS` is a description of the capability (e.g. "password change and reset"). If it is empty, ask for a one-sentence description.
+
+If the description names an existing spec as the starting point (e.g. "redesign of SPEC 17"), read that spec as context in Phase 1. Do not change its status; the user decides whether it becomes Obsolete.
+
+## What a small spec is
+
+A small spec is the unit of one branch, one implementer run, one verifier run, and one pull request.
+
+- **Mergeable alone.** After merging it, `main` builds, tests pass, and the change makes sense by itself. If a part cannot leave `main` working and meaningful on its own, it is a step inside a spec, not a separate spec.
+- **3 to 5 implementation steps.** More than 5 is a signal to split.
+- **Reviewable in one sitting.** Guideline: about 15 to 25 files touched, tests included.
+- **One objective sentence.** If the objective needs two sentences, split it.
+- **Deterministic plan.** Each step names the exact files, types, methods, endpoints, HTTP status codes, error codes, tables, and columns. No step leaves a choice to the implementer.
+
+## Phase 1 — Context
+
+Read, in this order:
+
+1. `CLAUDE.md` (hard rules and conventions).
+2. `ROADMAP.md` (what exists, what is pending, the proposed order).
+3. `docs/adr/README.md`, and every ADR that touches the capability.
+4. The two most recent specs, to copy their language, headings, status words, and criteria tags.
+5. Only the context docs the capability touches: `ContextBD.md` (schema), `ContextOCID.md` (auth, tenancy), `Notes/ApiI18nContract.md` (error codes), `Notes/Testing.md` (test rules), `ContextRuleEstructure.md` (structure). Never read `Notes/db_version1.sql` or `Notes/ManualTesting/`.
+6. The existing code the capability touches. Use Grep and Glob to confirm that every name you will write in a spec exists, with the signature you expect.
+
+## Phase 2 — Questions
+
+Same rules as `/spec`:
+
+- Ask in blocks of 3 to 5 questions. Wait for the answers before the next block.
+- Use `AskUserQuestion` for multiple-choice questions. Put your recommendation first and label it "(Recommended)". Give 2 to 4 concrete options.
+- Ask concrete questions, not open ones.
+- Do not ask what the code, the ADRs, or the docs already answer. State the answer instead.
+- If an answer opens a large new area, propose to leave it out of this capability and record it in `ROADMAP.md`.
+
+Always consider these categories:
+
+- **Scope:** what is in, what is out, what is deferred.
+- **Data:** new tables, columns, constraints, migration and seed scripts.
+- **Contract:** endpoints, request and response shapes, status codes, error codes.
+- **Security:** permissions, tenant isolation (`TenantAccess.Check`), anti-enumeration, sensitive data in logs.
+- **Integration:** which modules change; standalone and Host must keep working.
+- **Failure cases:** what happens when a dependency (database, SMTP, ...) fails.
+- **Tests:** which acceptance criteria are `[test]`, and where the tests live.
+- **Closed decisions:** decisions already taken that must not be reopened.
+
+Stop asking only when, **for every small spec you plan to write**, you can answer without assuming anything:
+
+1. Which files appear or change?
+2. What is the first executable step, and what is the last?
+3. How is each acceptance criterion verified?
+
+## Phase 3 — Breakdown proposal
+
+Before writing any file, propose the breakdown and wait for approval. Show:
+
+```
+Capability: <name>
+
+| # | SPEC | Slug | Objective (one sentence) | Depends on | Steps | Approx. files |
+|---|------|------|--------------------------|------------|-------|---------------|
+| 1 | NN   | ...  | ...                      | ...        | 3     | ~15           |
+| 2 | NN+1 | ...  | ...                      | SPEC NN    | 4     | ~20           |
+
+Order: NN → NN+1 → ...
+Shared decisions: recorded in SPEC NN, referenced by the others.
+Out of this capability: ...
+```
+
+Rules for the breakdown:
+
+- Numbers are sequential, starting after the highest existing spec number.
+- Order the specs so each one depends only on specs that come before it or are already Implemented.
+- Put decisions shared by several specs in the first spec of the group. The other specs reference them ("Decisiones comunes: ver SPEC NN") instead of repeating them. If a decision is architectural, propose an ADR instead.
+- **Quality limit per session:** if the breakdown has more than about 8 specs, propose writing the first group now and recording the rest in `ROADMAP.md` for another session. Attention drops in long sessions, and the last specs get less rigor than the first ones.
+
+Ask: "Does this breakdown stay as is, or do you want to change it?" Apply changes and show the table again. Do not write files until the user approves.
+
+## Phase 4 — Write the specs
+
+Write every spec in the group as `specs/NN-slug.md`. Do not ask for confirmation per file.
+
+Follow the structure of `.claude/skills/spec/template.md` and the headings of the existing specs. Each spec has:
+
+1. **Header**:
+   ```
+   # SPEC NN — <title>
+
+   > **Status:** <the repo's Draft word>
+   > **Depends on:** SPEC ..., or "ninguno"
+   > **Part of:** <capability> (SPEC NN–MM)
+   > **Date:** <date from session context>
+   > **Objective:** <one sentence>
+   ```
+   Translate the labels to the language of the existing specs if they use another language.
+2. **Why** (only if not obvious).
+3. **Scope**: In, and Out. The Out list names the sibling specs that cover the excluded parts.
+4. **Data model**: concrete names, or an explicit "no new data".
+5. **Implementation plan**: 3 to 5 steps. Each step leaves the build green and ends with its tests green. Each step names exact files and names.
+6. **Acceptance criteria**: boolean checklist. Each item is tagged `[test] <test location>`, `[manual: reason]`, or `[n/a: reason]`. Tests are mandatory for authN/authZ/scope/multi-tenant, token and session lifecycle, SQL/migrations/constraints, and bug fixes. Always include build and full test-suite criteria.
+7. **Decisions**: Yes/No with a reason. The first spec of the group holds the shared decisions.
+8. **Risks** (only if relevant).
+9. **What is not in this spec**.
+
+Before saving, check each spec against the hard rules in `CLAUDE.md`: module independence, stateless, `[FromBody]`, `TenantAccess.Check` plus `TenantAccessMatrixTests`, error codes in `Notes/ApiI18nContract.md`, schema change = `Notes/Scripts/` script + `ContextBD.md` in the same step, standalone and Host both working.
+
+Every new spec is in Draft status. Never mark a spec as Approved. The user does that after reading it.
+
+## Phase 5 — Update the roadmap
+
+Spec status is not tracked in `ROADMAP.md`; `scripts/spec-status.sh` reads it from the spec headers. Only:
+
+- If the capability closes a gap listed in `ROADMAP.md`, note there which specs cover it.
+- If part of the capability was deferred to another session, record it under the gaps section.
+
+## Phase 6 — Confirm and stop
+
+Show:
+
+- The list of created files.
+- Reminder: all new specs are Draft. Read them and change each status to Approved when ready.
+- Next step: `/spec-run NN` for the first spec of the group, once it is Approved.
+
+**Stop here.** Do not implement, do not write code, do not start `/spec-run`.
+
+## Hard rules
+
+- Never write code. Only `specs/*.md` files and `ROADMAP.md`.
+- Never write a file before the user approves the breakdown in Phase 3.
+- Never assume a decision the user did not confirm. Ask in Phase 2.
+- Never reopen a decision recorded as closed in an ADR or an Implemented spec. If it must change, propose a new ADR.
+- Never change a spec's status to Approved.
+- If the user wants to skip Phase 2, remind them that the implementer cannot decide anything, so a vague spec blocks implementation later. If they insist, record "Definición rápida sin aclaración detallada" (in the spec's language) in the Decisions section of every spec.
