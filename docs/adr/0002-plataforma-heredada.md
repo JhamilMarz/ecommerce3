@@ -1,6 +1,6 @@
 # 0002. Plataforma heredada y modos Standalone / Integrated
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto

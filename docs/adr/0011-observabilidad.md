@@ -1,6 +1,6 @@
 # 0011. Observabilidad con OpenTelemetry
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Decisión

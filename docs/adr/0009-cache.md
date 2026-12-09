@@ -1,6 +1,6 @@
 # 0009. Caché con HybridCache, Redis opcional
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto

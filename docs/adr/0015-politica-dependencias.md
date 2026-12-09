@@ -1,6 +1,6 @@
 # 0015. Política de dependencias y licencias
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 0016. Módulos portables y estructura del repositorio
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto

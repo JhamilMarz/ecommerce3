@@ -1,6 +1,6 @@
 # 0017. Estructura de contexto para personas y agentes
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto

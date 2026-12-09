@@ -1,6 +1,6 @@
 # 0018. Estrategia de tests
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Herramientas

@@ -1,6 +1,6 @@
 # 0010. Contrato de respuesta y errores
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto

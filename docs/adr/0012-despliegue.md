@@ -1,6 +1,6 @@
 # 0012. Docker, volúmenes y despliegue (Kubernetes a futuro)
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Decisión

@@ -1,6 +1,6 @@
 # 0007. PostgreSQL, schema por módulo y scripts SQL versionados
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto

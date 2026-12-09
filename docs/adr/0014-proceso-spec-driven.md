@@ -1,6 +1,6 @@
 # 0014. Proceso: de ADR a specs
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 0019. CI/CD con GitHub Actions
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Decisión

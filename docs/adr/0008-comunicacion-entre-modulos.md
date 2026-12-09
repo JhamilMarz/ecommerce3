@@ -1,6 +1,6 @@
 # 0008. Comunicación entre módulos: contratos, eventos y outbox
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto

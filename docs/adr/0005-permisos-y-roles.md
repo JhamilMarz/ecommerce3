@@ -1,6 +1,6 @@
 # 0005. Modelo de permisos y roles
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-09
 
 ## Contexto
