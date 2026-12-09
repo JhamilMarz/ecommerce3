@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## State
 
-Early-stage repo ("Ecommerce3" per README). No source code, build, lint, or test setup yet. Update this file once a stack is chosen.
+Early-stage repo ("Ecommerce3" per README). Planning phase: no source code yet; do not write code until the architecture ADRs are accepted. Architecture decisions live in `docs/adr/` (index in `docs/adr/README.md`): .NET 10 modular monolith, PostgreSQL, Keycloak (OIDC, multitenant via Organizations; proposed, replaced Zitadel over AGPL), logical tenant isolation, no broker/Redis yet. First module is the throwaway walking skeleton `Products` (ADR 0013).
 
 ## Tooling
 
