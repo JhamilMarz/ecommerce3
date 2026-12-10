@@ -2,6 +2,7 @@
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-12-09
+- **Refinado por:** ADR 0028 (lectura por proveedores, forma de BD fase 2)
 
 ## Contexto
 
