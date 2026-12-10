@@ -4,10 +4,10 @@ El estado de cada spec no se lleva aquí: lo muestra `scripts/spec-status.sh` le
 
 ## Fase actual: definición de arquitectura
 
-- ADR en `docs/adr/`. Aceptados: 0001, 0003, 0004, 0013. El resto, Propuesto.
+- ADR 0001 a 0019 en `docs/adr/`, todos Aceptados.
 - Tooling adaptado a la estructura de ADR 0016 y 0017 (sin código de producto).
 
-## Orden de capacidades (cada una = una sesión de `/spec-plan`)
+## Orden de capacidades (cada una = una sesión de `/spec-plan grupo N`)
 
 | Grupo | Capacidad | ADR | Necesita Keycloak |
 |-------|-----------|-----|-------------------|
@@ -24,7 +24,7 @@ El estado de cada spec no se lleva aquí: lo muestra `scripts/spec-status.sh` le
 
 ## Huecos abiertos
 
-- Modelo de compradores (clientes finales): ¿usuarios de la organización del tenant o separados? Decidir antes del primer módulo real (ADR 0003).
+- Compradores van aparte del staff (ADR 0003). Falta ADR del mecanismo (realm propio o mismo realm sin organización) antes del primer módulo real.
 - Umbrales de cobertura definitivos: confirmar tras el grupo 6 (ADR 0018).
 - Plantilla de repositorio para módulos aislados y `scripts/add-module.sh` (ADR 0016): después del grupo 6.
 - Paquetes NuGet de plataforma (ADR 0002): cuando exista un segundo repositorio.

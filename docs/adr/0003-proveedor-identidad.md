@@ -57,7 +57,7 @@ Zitadel se eligió primero, pero cambió de Apache 2.0 a AGPL 3.0 con la v3 (mar
 - **Decidido (opción A):** en Keycloak los roles de un usuario son globales en el realm, no por organización. Un usuario de staff pertenece a **una sola** organización (tenant); sus roles viven en Keycloak.
   - Si el token trae más de una organización, la API responde 403 (`Platform.AmbiguousTenant`).
   - Descartada por ahora (opción B): usuarios en varios tenants con roles distintos, con asignación rol-por-tenant en `platform.tenant_user_roles`. Se reabre con un ADR nuevo si el negocio lo pide.
-- **Abierto:** modelo de compradores (clientes finales): ¿usuarios de la organización del tenant o un realm / organización aparte?
+- **Decidido:** los compradores (clientes finales) van **aparte** del staff: no son miembros de la organización del tenant. El mecanismo (realm propio `customers`, o mismo realm sin organización con el tenant de la tienda resuelto por la tienda visitada) se decide en un ADR nuevo antes del primer módulo real.
 
 ## Camino de escalamiento
 

@@ -1,8 +1,8 @@
 ---
 name: spec-plan
-description: Designs a capability through clarifying questions (like /spec) and writes it as several small specs instead of one medium spec. If an existing spec is the starting point (e.g. a redesign), it is read as context. Use before implementing a feature with /spec-run.
+description: Designs a capability through clarifying questions (like /spec) and writes it as several small specs instead of one medium spec. The input can be a capability description, one or more accepted ADRs (e.g. 'ADR 0010' or 'ADR 0007, 0016'), a ROADMAP group (e.g. 'grupo 1'), or an existing spec to redesign. ADR decisions are taken as closed. Use before implementing a feature with /spec-run.
 disable-model-invocation: true
-argument-hint: '<capability description>'
+argument-hint: '<capability description | ADR NNNN[, NNNN] | grupo N>'
 allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(grep:*), Bash(ls:*), Bash(cat:*), Bash(date:*), Bash(git log:*), Bash(git status:*)
 ---
 
@@ -16,6 +16,9 @@ Today's date (use it for every spec header, never guess it):
 Existing specs and their status:
 !`grep -H -m1 -E "\*\*(Status|Estado):\*\*" specs/*.md 2>/dev/null || echo "No specs yet"`
 
+ADRs and their status:
+!`grep -H -m1 -E "\*\*Estado:\*\*" docs/adr/[0-9]*.md 2>/dev/null || echo "No ADRs yet"`
+
 ---
 
 This skill follows the same method as `/spec`: **ask before writing, never assume, never write code.** The difference is the output. Instead of one medium spec, it writes **several small specs**. Each small spec is implemented by the `spec-implementer` agent, audited by the `spec-verifier` agent, and merged as its own pull request through `/spec-run`.
@@ -26,9 +29,23 @@ Reply in the language of the user's prompt. Write the specs in the language of t
 
 ## Arguments
 
-`$ARGUMENTS` is a description of the capability (e.g. "password change and reset"). If it is empty, ask for a one-sentence description.
+`$ARGUMENTS` takes one of these forms. If it is empty, ask for a one-sentence description, an ADR number, or a ROADMAP group.
 
-If the description names an existing spec as the starting point (e.g. "redesign of SPEC 17"), read that spec as context in Phase 1. Do not change its status; the user decides whether it becomes Obsolete.
+| Form | Example | What to do |
+|------|---------|------------|
+| Capability description | `"password change and reset"` | Find the ADRs that touch it in `docs/adr/README.md` and read them in Phase 1. |
+| One or more ADRs | `ADR 0010`, `ADR 0007, 0016`, `0010` | These ADRs are the **source** of the capability. Read each one in full. The capability is "implement the decisions of these ADRs"; derive its one-sentence description from them and confirm it with the user in Phase 2. |
+| ROADMAP group | `grupo 1`, `group 3` | Read that row of the order table in `ROADMAP.md`. The capability is its description; its ADR column lists the source ADRs. |
+| Redesign of a spec | `"redesign of SPEC 17"` | Read that spec as context. Do not change its status; the user decides whether it becomes Obsolete. |
+
+Forms can be combined (`grupo 2 sin validación`, `ADR 0008 solo outbox`): the extra words narrow the scope.
+
+### ADR rules
+
+- Every source ADR must have status `Aceptado` (see the ADR list in the session context). If one is `Propuesto`, stop and say: accept it first, or plan without it. Never plan from a `Reemplazado` or `Obsoleto` ADR; follow the ADR that replaces it.
+- An ADR decides **why** and **what**; it is never detailed enough for the implementer. Turn each decision into exact files, types, names, codes, and tests. Ask only for what the ADR leaves open.
+- A decision in an ADR is closed. Do not ask about it and do not change it. If the user wants to change it, stop and propose a new ADR that replaces it.
+- An ADR may cover more than one capability (for example ADR 0019 covers several workflows). Plan only the part the arguments or the ROADMAP group name; list the rest under "Out of this capability".
 
 ## What a small spec is
 
@@ -46,7 +63,7 @@ Read, in this order:
 
 1. `CLAUDE.md` (hard rules and conventions).
 2. `ROADMAP.md` (what exists, what is pending, the proposed order).
-3. `docs/adr/README.md`, and every ADR that touches the capability.
+3. `docs/adr/README.md`, then every source ADR in full (see Arguments), then every other ADR the capability touches. Make a list of the concrete decisions in the source ADRs: you will map each one to a spec in Phase 3.
 4. The two most recent specs, to copy their language, headings, status words, and criteria tags.
 5. Only the context docs the capability touches, using the document map in `CLAUDE.md`: `docs/platform/conventions.md`, `docs/platform/identity-tenancy.md`, `docs/platform/api-contract.md`, `docs/platform/testing.md`, and the `modules/<Module>/MODULE.md` of each module the capability touches. A new module starts from `docs/platform/module-template.md`.
 6. The existing code the capability touches. Use Grep and Glob to confirm that every name you will write in a spec exists, with the signature you expect.
@@ -95,6 +112,18 @@ Shared decisions: recorded in SPEC NN, referenced by the others.
 Out of this capability: ...
 ```
 
+When the capability comes from ADRs, add a coverage table under the breakdown:
+
+```
+| ADR decision (short) | Covered by | Note |
+|----------------------|------------|------|
+| 0010: ProblemDetails with `code` | SPEC NN | |
+| 0010: API versioning `/api/v1` | SPEC NN+1 | |
+| 0010: OpenAPI generation | — | deferred to ROADMAP gap |
+```
+
+Every decision of the source ADRs appears in this table: covered by a spec, or explicitly deferred.
+
 Rules for the breakdown:
 
 - Numbers are sequential, starting after the highest existing spec number.
@@ -119,7 +148,8 @@ Follow the structure of `.claude/skills/spec/template.md` and the headings of th
    > **Part of:** <capability> (SPEC NN–MM)
    > **Date:** <date from session context>
    > **Objective:** <one sentence>
-   > **Context:** <the docs the implementer must read: ADRs, docs/platform/*.md, modules/<Module>/MODULE.md>
+   > **ADR:** <source ADRs and other ADRs the spec implements, e.g. 0010, 0016; or "ninguno">
+   > **Context:** <the docs the implementer must read: docs/platform/*.md, modules/<Module>/MODULE.md>
    ```
    Keep the labels in English (the scripts parse them). Values and body in Spanish (see `CLAUDE.md`, Language).
 2. **Why** (only if not obvious).
@@ -127,7 +157,7 @@ Follow the structure of `.claude/skills/spec/template.md` and the headings of th
 4. **Data model**: concrete names, or an explicit "no new data".
 5. **Implementation plan**: 3 to 5 steps. Each step leaves the build green and ends with its tests green. Each step names exact files and names.
 6. **Acceptance criteria**: boolean checklist. Each item has a risk class and a verification tag: `- [ ] [crítico|alto|normal] <criterion> — [test] <test location>` (or `[manual: reason]`, `[n/a: reason]`). Tests are mandatory for every `[crítico]` and `[alto]` item, and for bug fixes. Always include build, full test-suite, and `scripts/verify-rules.sh` criteria. When the spec changes a module's schema, permissions, menu, endpoints, error codes, or events, include a criterion for the `MODULE.md` update.
-7. **Decisions**: Yes/No with a reason. The first spec of the group holds the shared decisions.
+7. **Decisions**: Yes/No with a reason. The first spec of the group holds the shared decisions. A decision that comes from an ADR is written as `**Sí:** <decision> — cerrada por ADR NNNN`, so the verifier and later audits know it is not open.
 8. **Risks** (only if relevant).
 9. **What is not in this spec**.
 
@@ -141,6 +171,7 @@ Spec status is not tracked in `ROADMAP.md`; `scripts/spec-status.sh` reads it fr
 
 - If the capability closes a gap listed in `ROADMAP.md`, note there which specs cover it.
 - If part of the capability was deferred to another session, record it under the gaps section.
+- If an ADR decision was deferred in the coverage table, record it under the gaps section with the ADR number.
 
 ## Phase 6 — Confirm and stop
 

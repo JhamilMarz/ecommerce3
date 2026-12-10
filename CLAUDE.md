@@ -30,7 +30,7 @@ There is no global schema file and no global error-code file: each module docume
 - Code, identifiers, commit messages, PR titles: English.
 - ADRs, specs, `MODULE.md`, `docs/platform/*`, `ROADMAP.md`: Spanish.
 - Spec status words: `Borrador`, `En revisión`, `Aprobado`, `Implementado`, `Obsoleto`.
-- Spec header labels stay in English (`Status`, `Depends on`, `Part of`, `Date`, `Audited`, `Objective`): the scripts parse them. Values and body in Spanish.
+- Spec header labels stay in English (`Status`, `Depends on`, `Part of`, `Date`, `Audited`, `Objective`, `ADR`, `Context`): the scripts parse them. Values and body in Spanish.
 
 ## Layout
 
@@ -90,7 +90,7 @@ Each rule is checked by `scripts/verify-rules.sh` (marked [script]), by `tests/E
 
 ## Tooling
 
-- Spec workflow: `/spec-plan "<capability>"` (several small specs) or `/spec` (one spec) write Draft specs in `specs/`. `/spec-audit NN` checks a Draft spec against the code. The user changes the status to `Aprobado`. `/spec-run NN` runs the implement-verify loop (max 3 rounds) and stops at approval. The user ships with `scripts/spec-ship-auto.sh NN`.
+- Spec workflow: `/spec-plan "<capability>" | ADR NNNN[, NNNN] | grupo N` (several small specs; ADR decisions are closed) or `/spec` (one spec) write Draft specs in `specs/`. `/spec-audit NN` checks a Draft spec against the code. The user changes the status to `Aprobado`. `/spec-run NN` runs the implement-verify loop (max 3 rounds) and stops at approval. The user ships with `scripts/spec-ship-auto.sh NN`.
 - Agents in `.claude/agents/`: `spec-implementer` (sonnet; implements one Approved spec literally on branch `spec-NN-slug`, never commits, reports GAP on ambiguity) and `spec-verifier` (read-only audit; APPROVED or REJECTED).
 - `spec` and `spec-impl` are pinned upstream skills (`skills-lock.json`, `Klerith/fernando-skills`). They are generic; do not edit them. `spec-plan`, `spec-audit`, `spec-run` and the agents are local and follow this file.
 - Scripts: `spec-report.sh` (run reports in `specs/reports/`), `spec-refs.sh`, `spec-snapshot.sh`, `spec-status.sh`, `spec-pr.sh`, `spec-ship-auto.sh`, `spec-usage.sh`, `verify-rules.sh`.

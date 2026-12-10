@@ -52,7 +52,8 @@ Read the spec in full and `CLAUDE.md`. Then:
 4. **Plan determinism.** For each implementation step, check that it names exact files, types, endpoints, status codes, and error codes. Each place where the implementer would have to choose is a finding.
 5. **Acceptance criteria.** Each criterion is boolean, has a risk class (`[crítico]`, `[alto]`, `[normal]`) and a tag `[test] <location>`, `[manual: reason]`, or `[n/a: reason]`. Tests are mandatory for every `[crítico]` and `[alto]` item and for bug fixes (`docs/platform/testing.md`). A criterion in the wrong risk class is a finding (auth, permissions, tenant, money, business states, SQL are always `[crítico]`).
 6. **Hard rules** in the plan: check every rule in `CLAUDE.md` (section Hard rules). For schema changes, check the next free script number with `ls modules/<Module>/db/`, and that `MODULE.md` is updated in the same step.
-7. **Size.** If the plan has more than about 8 steps, or touches several unrelated areas, say so. Suggest redesigning it with `/spec-plan "<capability>, redesign of SPEC NN"`. Do not split it here.
+7. **ADRs.** Each ADR in the spec's `ADR` header line must still be `Aceptado` (`grep -m1 Estado docs/adr/<NNNN>-*.md`). An ADR now `Reemplazado por NNNN` or `Obsoleto` is a `rule` finding: the spec must follow the new ADR. Each Decision tagged `cerrada por ADR NNNN` must still match that ADR.
+8. **Size.** If the plan has more than about 8 steps, or touches several unrelated areas, say so. Suggest redesigning it with `/spec-plan "<capability>, redesign of SPEC NN"`. Do not split it here.
 
 ## Phase 4 — Report findings
 
