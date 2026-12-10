@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ecommerce3. Planning phase: no product code yet. Do not write product code until the ADRs it depends on are `Aceptado` and an Approved spec exists.
 
-Stack (see `docs/adr/`): .NET 10 modular monolith ready to split into services, PostgreSQL (schema per module), Keycloak (OIDC, tenant = Organization, one tenant per staff user), logical tenant isolation, no broker or Redis yet (outbox in PostgreSQL, HybridCache), Docker Compose, GitHub Actions (public repo, all rights reserved). Frontends through a BFF; images in Cloudflare R2, videos in a separate `Media` service on SeaweedFS, both through the S3 API. No payment gateway, no e-invoicing. First module: throwaway walking skeleton `Products` (ADR 0013).
+Stack (see `docs/adr/`): .NET 10 modular monolith ready to split into services, PostgreSQL (schema per module), Keycloak (OIDC, tenant = Organization, one tenant per staff user), logical tenant isolation, no broker or Redis yet (outbox in PostgreSQL, HybridCache), Docker Compose, GitHub Actions (public repo, all rights reserved). Frontends through a BFF; images in Cloudflare R2, videos in a separate `Media` service on SeaweedFS, both through the S3 API. No payment gateway, no e-invoicing. Operates in the Americas and Europe: GDPR is the privacy baseline (ADR 0027). First module: throwaway walking skeleton `Products` (ADR 0013).
 
 ## Document map
 

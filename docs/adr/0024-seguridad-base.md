@@ -16,7 +16,7 @@
   - Validación de entrada en todo endpoint (ADR 0010); consultas siempre parametrizadas.
 - **Log de auditoría de negocio**: tabla `platform.audit_log` (quién, tenant, qué entidad, acción, cuándo, cambios sin datos sensibles), escrita por la plataforma desde los handlers que lo declaren. Retención a definir.
 - **Cadena de suministro**: SBOM CycloneDX en CI, Dependabot, Trivy, gitleaks, acciones fijadas por SHA (ADR 0019).
-- **Datos personales**: mínimos, nunca en logs (regla 14), derecho de borrado de compradores a diseñar con el ADR de compradores. Cumplir la ley de protección de datos del país donde opere.
+- **Datos personales**: mínimos, nunca en logs (regla 14), derecho de borrado de compradores a diseñar con el ADR de compradores. Cumplimiento de leyes de datos personales: ADR 0027 (GDPR como línea base).
 
 ## Consecuencias
 

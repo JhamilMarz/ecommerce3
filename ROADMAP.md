@@ -4,7 +4,7 @@ El estado de cada spec no se lleva aquí: lo muestra `scripts/spec-status.sh` le
 
 ## Fase actual: definición de arquitectura
 
-- ADR 0001 a 0019 Aceptados; 0020 a 0026 Propuestos.
+- ADR 0001 a 0019 Aceptados; 0020 a 0027 Propuestos.
 - Tooling adaptado a la estructura de ADR 0016 y 0017 (sin código de producto).
 
 ## Orden de capacidades (cada una = una sesión de `/spec-plan grupo N`)
@@ -25,13 +25,14 @@ El estado de cada spec no se lleva aquí: lo muestra `scripts/spec-status.sh` le
 | 12 | Almacenamiento: `IObjectStorage` S3, URLs prefirmadas, imágenes de Products en R2 | 0023 | No |
 | 13 | BFF Admin: OIDC con Keycloak, cookie, YARP, CSRF | 0022 | Sí |
 | 14 | Servicio Media: Host propio, SeaweedFS, subida y entrega de videos | 0023, 0001 | No |
-| 15 | Producción: Caddy, pgBackRest, staging, runbooks, release-please, prueba de carga | 0025, 0026 | Sí |
+| 15 | Privacidad: `IPersonalDataProvider`, export y anonimización, retención, `docs/compliance/` | 0027 | No |
+| 16 | Producción: Caddy, pgBackRest, staging, runbooks, release-please, prueba de carga | 0025, 0026 | Sí |
 
 ## Huecos abiertos
 
+- Asesoría legal antes de producción: política de privacidad, términos, cookies, obligaciones por país (ADR 0027).
 - Compradores van aparte del staff (ADR 0003). Falta ADR del mecanismo (realm propio o mismo realm sin organización) antes del primer módulo real y antes de `Ecommerce.Bff.Store`.
 - Framework del frontend: ADR pendiente (ADR 0022).
-- País de operación: define la ley de protección de datos aplicable (ADR 0024).
 - Variantes de imágenes (miniaturas) y transcodificación de videos: se deciden en las specs de los grupos 12 y 14.
 - Umbrales de cobertura definitivos: confirmar tras el grupo 6 (ADR 0018).
 - Plantilla de repositorio para módulos aislados y `scripts/add-module.sh` (ADR 0016): después del grupo 6.

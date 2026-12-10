@@ -18,7 +18,7 @@
 
 ### Hosting inicial (infraestructura mínima)
 
-- 1 VPS Linux con Docker Compose: reverse proxy, API, BFF, Media, PostgreSQL, Keycloak, SeaweedFS.
+- 1 VPS Linux **en la UE** (ADR 0027) con Docker Compose: reverse proxy, API, BFF, Media, PostgreSQL, Keycloak, SeaweedFS.
 - Reverse proxy: **Caddy** (Apache 2.0), TLS automático con Let's Encrypt.
 - Cloudflare delante (DNS, proxy, WAF básico gratis); R2 para imágenes.
 - Escalamiento: ADR 0012 (Kubernetes) y ADR 0001.

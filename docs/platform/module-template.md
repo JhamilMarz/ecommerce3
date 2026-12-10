@@ -13,8 +13,8 @@ Una frase.
 - No es dueño de: ... (pertenece a <Otro>)
 
 ## Datos (schema `<schema>`)
-| Tabla | Columna | Tipo | Restricción |
-|-------|---------|------|-------------|
+| Tabla | Columna | Tipo | Restricción | Personal |
+|-------|---------|------|-------------|----------|
 Scripts: `db/001__...sql`, ...
 
 ## Permisos y roles

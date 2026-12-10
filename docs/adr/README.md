@@ -43,6 +43,7 @@ Registro de decisiones de arquitectura de Ecommerce3. Cada ADR explica una decis
 | [0024](0024-seguridad-base.md) | Seguridad base: OWASP ASVS nivel 2 | Propuesto |
 | [0025](0025-ambientes-hosting-backups.md) | Ambientes, hosting, backups y recuperación | Propuesto |
 | [0026](0026-releases-y-migraciones.md) | Releases, versionado y migraciones sin downtime | Propuesto |
+| [0027](0027-privacidad-y-cumplimiento.md) | Privacidad y cumplimiento: América y Europa | Propuesto |
 
 ## Plantilla
 
