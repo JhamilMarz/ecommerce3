@@ -1,6 +1,6 @@
 # 0026. Releases, versionado y migraciones sin downtime
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-10
 
 ## Decisión

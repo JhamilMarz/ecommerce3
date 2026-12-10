@@ -1,6 +1,6 @@
 # 0023. Almacenamiento de archivos: R2 para imágenes, servicio Media con SeaweedFS para videos
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-10
 
 ## Contexto

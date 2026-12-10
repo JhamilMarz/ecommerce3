@@ -1,6 +1,6 @@
 # 0027. Privacidad y cumplimiento: América y Europa
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-10
 
 ## Contexto

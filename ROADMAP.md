@@ -30,6 +30,12 @@ El estado de cada spec no se lleva aquí: lo muestra `scripts/spec-status.sh` le
 
 ## Huecos abiertos
 
+- Grupo 1 cubierto por SPEC 01 a 05. Diferido de ese grupo:
+  - `Permissions` y `Menu` en `IModule`: grupo 5 (ADR 0005, 0006, 0028).
+  - Carpeta de scripts SQL en `ModuleSchema` y check de PostgreSQL en `/health/ready`: grupo 3 (ADR 0007).
+  - Dockerfile, smoke con imagen, Dependabot `docker`, requerir el check `security` en `main`, filtros por ruta de CI (ADR 0019): grupo 10.
+  - Instalar SDK .NET 10 (local tiene 8.0.134) antes de `/spec-run 01`.
+
 - Asesoría legal antes de producción: política de privacidad, términos, cookies, obligaciones por país (ADR 0027).
 - Compradores van aparte del staff (ADR 0003). Falta ADR del mecanismo (realm propio o mismo realm sin organización) antes del primer módulo real y antes de `Ecommerce.Bff.Store`.
 - Framework del frontend: ADR pendiente (ADR 0022).

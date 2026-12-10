@@ -1,6 +1,6 @@
 # 0025. Ambientes, hosting, backups y recuperación
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-10
 
 ## Decisión

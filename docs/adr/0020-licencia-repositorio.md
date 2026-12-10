@@ -1,6 +1,6 @@
 # 0020. Licencia del repositorio: todos los derechos reservados
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-10
 
 ## Contexto

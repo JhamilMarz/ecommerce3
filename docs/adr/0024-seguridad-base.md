@@ -1,6 +1,6 @@
 # 0024. Seguridad base: OWASP ASVS nivel 2
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-10
 
 ## Decisión

@@ -1,6 +1,6 @@
 # 0021. Sin pasarela de pagos ni facturación electrónica
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-10
 
 ## Decisión

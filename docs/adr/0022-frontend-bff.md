@@ -1,6 +1,6 @@
 # 0022. Frontend con BFF (Backend for Frontend)
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-10
 
 ## Contexto

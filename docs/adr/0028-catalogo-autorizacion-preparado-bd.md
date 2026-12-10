@@ -1,6 +1,6 @@
 # 0028. Permisos, roles y menú detrás de proveedores, preparados para base de datos
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-10
 - **Refina:** ADR 0005, ADR 0006
 
