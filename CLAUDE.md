@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ecommerce3. Planning phase: no product code yet. Do not write product code until the ADRs it depends on are `Aceptado` and an Approved spec exists.
 
-Stack (see `docs/adr/`): .NET 10 modular monolith ready to split into services, PostgreSQL (schema per module), Keycloak (OIDC, tenant = Organization, one tenant per staff user), logical tenant isolation, no broker or Redis yet (outbox in PostgreSQL, HybridCache), Docker Compose, GitHub Actions (public repo). First module: throwaway walking skeleton `Products` (ADR 0013).
+Stack (see `docs/adr/`): .NET 10 modular monolith ready to split into services, PostgreSQL (schema per module), Keycloak (OIDC, tenant = Organization, one tenant per staff user), logical tenant isolation, no broker or Redis yet (outbox in PostgreSQL, HybridCache), Docker Compose, GitHub Actions (public repo, all rights reserved). Frontends through a BFF; images in Cloudflare R2, videos in a separate `Media` service on SeaweedFS, both through the S3 API. No payment gateway, no e-invoicing. First module: throwaway walking skeleton `Products` (ADR 0013).
 
 ## Document map
 
@@ -40,7 +40,8 @@ modules/<Module>/MODULE.md
 modules/<Module>/src/Ecommerce.<Module>.{Contracts,Core,Api}/
 modules/<Module>/tests/Ecommerce.<Module>.Tests/
 modules/<Module>/db/NNN__slug.sql
-host/Ecommerce.Host/                       tests/ (Architecture, Host smoke, IdP)
+host/Ecommerce.Host/  host/Ecommerce.Host.Media/   bff/Ecommerce.Bff.<Name>/
+tests/ (Architecture, Host smoke, IdP)
 docker/   scripts/   docs/   specs/
 Ecommerce.slnx  Directory.Build.props  Directory.Packages.props
 ```
@@ -90,6 +91,7 @@ Each rule is checked by `scripts/verify-rules.sh` (marked [script]), by `tests/E
 
 ## Tooling
 
+- Process by change type (ADR 0014): docs, config, dependency bumps = direct PR, no spec; small bug = `/spec`; feature = `/spec-plan`; architecture = ADR first.
 - Spec workflow: `/spec-plan "<capability>" | ADR NNNN[, NNNN] | grupo N` (several small specs; ADR decisions are closed) or `/spec` (one spec) write Draft specs in `specs/`. `/spec-audit NN` checks a Draft spec against the code. The user changes the status to `Aprobado`. `/spec-run NN` runs the implement-verify loop (max 3 rounds) and stops at approval. The user ships with `scripts/spec-ship-auto.sh NN`.
 - Agents in `.claude/agents/`: `spec-implementer` (sonnet; implements one Approved spec literally on branch `spec-NN-slug`, never commits, reports GAP on ambiguity) and `spec-verifier` (read-only audit; APPROVED or REJECTED).
 - `spec` and `spec-impl` are pinned upstream skills (`skills-lock.json`, `Klerith/fernando-skills`). They are generic; do not edit them. `spec-plan`, `spec-audit`, `spec-run` and the agents are local and follow this file.

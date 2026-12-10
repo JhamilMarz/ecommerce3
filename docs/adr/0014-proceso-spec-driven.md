@@ -36,6 +36,25 @@ Verificado en `.claude/skills/spec-plan/SKILL.md`:
 | 9 | Caché | 0009 |
 | 10 | Observabilidad, imagen Docker, security workflow | 0011, 0012, 0019 |
 
+## Qué proceso según el cambio
+
+No todo cambio necesita spec. El proceso es proporcional al riesgo:
+
+| Cambio | Proceso |
+|--------|---------|
+| Docs, typos, configuración sin efecto en comportamiento, subir versión de un paquete (Dependabot) | PR directo, sin spec. CI en verde |
+| Bug acotado (un módulo, causa conocida) | `/spec` (una spec corta) con test que reproduce el bug |
+| Feature o cambio de comportamiento | `/spec-plan` (capacidad en varias specs pequeñas) |
+| Decisión de arquitectura nueva o cambio de una cerrada | ADR primero, luego `/spec-plan ADR NNNN` |
+
+Granularidad:
+
+- ADR = decisión (decenas en la vida del proyecto). Capacidad = grupo del ROADMAP o feature de negocio. Spec = un PR de 3 a 5 pasos. Paso = dentro de la spec.
+- **Corte vertical**, nunca por capa: "crear producto" va de endpoint a base de datos con sus tests en una spec.
+- Endpoints similares se agrupan en una spec (por ejemplo listar y obtener).
+- Cuando un patrón queda fijado en `docs/platform/conventions.md` (por ejemplo CRUD tras el módulo Products), la spec dice "sigue el patrón X" y solo detalla lo distinto.
+- Una spec implementada es historia: no se mantiene. La verdad vive en el código y en `MODULE.md`.
+
 ## Consecuencias
 
 - Los grupos 1 a 6 no necesitan Keycloak: valida la independencia del modo Standalone.

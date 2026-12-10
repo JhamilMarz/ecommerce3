@@ -4,7 +4,7 @@ El estado de cada spec no se lleva aquí: lo muestra `scripts/spec-status.sh` le
 
 ## Fase actual: definición de arquitectura
 
-- ADR 0001 a 0019 en `docs/adr/`, todos Aceptados.
+- ADR 0001 a 0019 Aceptados; 0020 a 0026 Propuestos.
 - Tooling adaptado a la estructura de ADR 0016 y 0017 (sin código de producto).
 
 ## Orden de capacidades (cada una = una sesión de `/spec-plan grupo N`)
@@ -21,10 +21,18 @@ El estado de cada spec no se lleva aquí: lo muestra `scripts/spec-status.sh` le
 | 8 | Outbox y eventos (`ProductCreated`) | 0008 | No |
 | 9 | Caché HybridCache | 0009 | No |
 | 10 | Observabilidad, imagen Docker, workflows `security`, `codeql`, `image`, `nightly` | 0011, 0012, 0019 | No |
+| 11 | Seguridad base: rate limiting, headers, Data Protection keys, audit log | 0024 | No |
+| 12 | Almacenamiento: `IObjectStorage` S3, URLs prefirmadas, imágenes de Products en R2 | 0023 | No |
+| 13 | BFF Admin: OIDC con Keycloak, cookie, YARP, CSRF | 0022 | Sí |
+| 14 | Servicio Media: Host propio, SeaweedFS, subida y entrega de videos | 0023, 0001 | No |
+| 15 | Producción: Caddy, pgBackRest, staging, runbooks, release-please, prueba de carga | 0025, 0026 | Sí |
 
 ## Huecos abiertos
 
-- Compradores van aparte del staff (ADR 0003). Falta ADR del mecanismo (realm propio o mismo realm sin organización) antes del primer módulo real.
+- Compradores van aparte del staff (ADR 0003). Falta ADR del mecanismo (realm propio o mismo realm sin organización) antes del primer módulo real y antes de `Ecommerce.Bff.Store`.
+- Framework del frontend: ADR pendiente (ADR 0022).
+- País de operación: define la ley de protección de datos aplicable (ADR 0024).
+- Variantes de imágenes (miniaturas) y transcodificación de videos: se deciden en las specs de los grupos 12 y 14.
 - Umbrales de cobertura definitivos: confirmar tras el grupo 6 (ADR 0018).
 - Plantilla de repositorio para módulos aislados y `scripts/add-module.sh` (ADR 0016): después del grupo 6.
 - Paquetes NuGet de plataforma (ADR 0002): cuando exista un segundo repositorio.

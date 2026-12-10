@@ -18,24 +18,31 @@ Registro de decisiones de arquitectura de Ecommerce3. Cada ADR explica una decis
 | ADR | Título | Estado |
 |-----|--------|--------|
 | [0001](0001-monolito-modular.md) | Monolito modular preparado para microservicios | Aceptado |
-| [0002](0002-plataforma-heredada.md) | Plataforma heredada y modos Standalone / Integrated | Propuesto |
+| [0002](0002-plataforma-heredada.md) | Plataforma heredada y modos Standalone / Integrated | Aceptado |
 | [0003](0003-proveedor-identidad.md) | Proveedor de identidad: Keycloak (OIDC) | Aceptado |
 | [0004](0004-multitenancy-logico.md) | Multitenancy con aislamiento lógico | Aceptado |
-| [0005](0005-permisos-y-roles.md) | Modelo de permisos y roles | Propuesto |
-| [0006](0006-menu.md) | Menú declarado por módulo y filtrado por permisos | Propuesto |
-| [0007](0007-persistencia.md) | PostgreSQL, schema por módulo y scripts SQL versionados | Propuesto |
-| [0008](0008-comunicacion-entre-modulos.md) | Comunicación entre módulos: contratos, eventos y outbox | Propuesto |
-| [0009](0009-cache.md) | Caché con HybridCache, Redis opcional | Propuesto |
-| [0010](0010-contrato-respuesta-errores.md) | Contrato de respuesta y errores | Propuesto |
-| [0011](0011-observabilidad.md) | Observabilidad con OpenTelemetry | Propuesto |
-| [0012](0012-despliegue.md) | Docker, volúmenes y despliegue | Propuesto |
+| [0005](0005-permisos-y-roles.md) | Modelo de permisos y roles | Aceptado |
+| [0006](0006-menu.md) | Menú declarado por módulo y filtrado por permisos | Aceptado |
+| [0007](0007-persistencia.md) | PostgreSQL, schema por módulo y scripts SQL versionados | Aceptado |
+| [0008](0008-comunicacion-entre-modulos.md) | Comunicación entre módulos: contratos, eventos y outbox | Aceptado |
+| [0009](0009-cache.md) | Caché con HybridCache, Redis opcional | Aceptado |
+| [0010](0010-contrato-respuesta-errores.md) | Contrato de respuesta y errores | Aceptado |
+| [0011](0011-observabilidad.md) | Observabilidad con OpenTelemetry | Aceptado |
+| [0012](0012-despliegue.md) | Docker, volúmenes y despliegue | Aceptado |
 | [0013](0013-modulo-prueba-productos.md) | Módulo de prueba "Productos" (walking skeleton) | Aceptado |
-| [0014](0014-proceso-spec-driven.md) | Proceso: de ADR a specs | Propuesto |
-| [0015](0015-politica-dependencias.md) | Política de dependencias y licencias | Propuesto |
-| [0016](0016-modulos-portables.md) | Módulos portables y estructura del repositorio | Propuesto |
-| [0017](0017-estructura-contexto.md) | Estructura de contexto para personas y agentes | Propuesto |
-| [0018](0018-estrategia-tests.md) | Estrategia de tests | Propuesto |
-| [0019](0019-ci-github-actions.md) | CI/CD con GitHub Actions | Propuesto |
+| [0014](0014-proceso-spec-driven.md) | Proceso: de ADR a specs | Aceptado |
+| [0015](0015-politica-dependencias.md) | Política de dependencias y licencias | Aceptado |
+| [0016](0016-modulos-portables.md) | Módulos portables y estructura del repositorio | Aceptado |
+| [0017](0017-estructura-contexto.md) | Estructura de contexto para personas y agentes | Aceptado |
+| [0018](0018-estrategia-tests.md) | Estrategia de tests | Aceptado |
+| [0019](0019-ci-github-actions.md) | CI/CD con GitHub Actions | Aceptado |
+| [0020](0020-licencia-repositorio.md) | Licencia: todos los derechos reservados | Propuesto |
+| [0021](0021-pagos-y-facturacion.md) | Sin pasarela de pagos ni facturación electrónica | Propuesto |
+| [0022](0022-frontend-bff.md) | Frontend con BFF | Propuesto |
+| [0023](0023-almacenamiento-archivos.md) | Archivos: R2 para imágenes, servicio Media con SeaweedFS | Propuesto |
+| [0024](0024-seguridad-base.md) | Seguridad base: OWASP ASVS nivel 2 | Propuesto |
+| [0025](0025-ambientes-hosting-backups.md) | Ambientes, hosting, backups y recuperación | Propuesto |
+| [0026](0026-releases-y-migraciones.md) | Releases, versionado y migraciones sin downtime | Propuesto |
 
 ## Plantilla
 
