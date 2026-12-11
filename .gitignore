@@ -117,3 +117,9 @@ node_modules/
 
 *.tmp
 *.temp
+########################################################
+# Spec pipeline (scripts/spec_pipeline_serie.py): local state
+########################################################
+
+.pipeline/
+__pycache__/

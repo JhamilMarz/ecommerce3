@@ -17,10 +17,18 @@
 #   --retry        if CI fails, re-run the failed jobs once before giving up (flaky tests, Docker pulls)
 #   --yes          do not ask before committing (non-interactive use)
 #   --type <t>     commit type: feat (default), fix, test, docs, refactor, chore
+#   --quiet        on CI failure, write the failing log to .pipeline/ci-<NN>.log instead of the terminal
+#                  (used by scripts/spec_pipeline_serie.py)
 #
-# Why the script waits instead of GitHub auto-merge: the repository is private on GitHub Free,
-# where branch protection, rulesets and native auto-merge are not available. Keep the terminal
-# open while CI runs (or run it in a second terminal); Ctrl+C is safe: re-run the command later.
+# Exit codes: 0 merged (or nothing to wait for), 10 PR left open (--no-merge), 20 CI failed (PR open),
+#             1 any other error.
+#
+# Why the script waits instead of GitHub native auto-merge: the repository is public on GitHub Free,
+# so branch protection and native auto-merge are available, but they need repository settings
+# (allow auto-merge, required check `ci`). Waiting here works with or without those settings and
+# gives the pipeline a result to act on. Keep the terminal open while CI runs; Ctrl+C is safe:
+# re-run the command later. Without any workflow in .github/workflows (before SPEC 05) there is
+# no CI to wait for: the script merges right away and says so.
 #
 # Requires: gh authenticated (gh auth login), Docker not needed locally (CI runs the tests).
 set -euo pipefail
@@ -29,19 +37,20 @@ cd "$(git rev-parse --show-toplevel)"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
-nn=""; merge=true; retry=false; yes=false; type="feat"
+nn=""; merge=true; retry=false; yes=false; quiet=false; type="feat"
 while [ $# -gt 0 ]; do
   case "$1" in
     --no-merge) merge=false ;;
     --retry) retry=true ;;
     --yes) yes=true ;;
+    --quiet) quiet=true ;;
     --type) shift; type="${1:-}" ;;
-    -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) [ -z "$nn" ] && nn="$1" || die "unexpected argument: $1" ;;
   esac
   shift
 done
-[ -n "$nn" ] || die "usage: scripts/spec-ship-auto.sh <NN> [--no-merge] [--retry] [--yes] [--type feat|fix|...]"
+[ -n "$nn" ] || die "usage: scripts/spec-ship-auto.sh <NN> [--no-merge] [--retry] [--yes] [--quiet] [--type feat|fix|...]"
 [[ "$type" =~ ^(feat|fix|test|docs|refactor|chore)$ ]] || die "invalid --type: $type"
 command -v gh >/dev/null 2>&1 || die "GitHub CLI (gh) is not installed"
 
@@ -101,7 +110,7 @@ else
 fi
 echo "PR: $(gh pr view "$pr" --json url -q .url)"
 
-$merge || { echo "--no-merge: review and merge the PR on GitHub."; exit 0; }
+$merge || { echo "--no-merge: review and merge the PR on GitHub."; exit 10; }
 
 # 4. Wait for CI. Checks take a few seconds to register after the push.
 wait_ci() {
@@ -118,7 +127,9 @@ last_run() {
   gh run list --branch "$branch" --limit 1 --json databaseId -q '.[0].databaseId'
 }
 
-if ! wait_ci; then
+if ! ls .github/workflows/*.yml .github/workflows/*.yaml >/dev/null 2>&1; then
+  echo "No workflow in .github/workflows: no CI to wait for."
+elif ! wait_ci; then
   run=$(last_run)
   if $retry; then
     echo "CI failed. --retry: re-running failed jobs of run $run once..."
@@ -131,6 +142,12 @@ if ! wait_ci; then
   if ! $ci_ok; then
     run=$(last_run)
     echo
+    if $quiet; then
+      mkdir -p .pipeline
+      gh run view "$run" --log-failed 2>/dev/null | tail -n 80 > ".pipeline/ci-$n.log" || true
+      echo "CI FAILED on PR #$pr (run $run). Log: .pipeline/ci-$n.log"
+      exit 20
+    fi
     echo "CI FAILED on PR #$pr (run $run). Last log lines of the failed steps:"
     gh run view "$run" --log-failed 2>/dev/null | tail -n 40 || true
     cat <<EOF
@@ -142,7 +159,7 @@ The PR stays open. Options:
   - Give up for now: leave the PR open, or close it with gh pr close $pr.
 Full log: gh run view $run --log-failed
 EOF
-    exit 1
+    exit 20
   fi
 fi
 

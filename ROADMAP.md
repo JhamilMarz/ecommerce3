@@ -36,6 +36,8 @@ El estado de cada spec no se lleva aquí: lo muestra `scripts/spec-status.sh` le
   - Dockerfile, smoke con imagen, Dependabot `docker`, requerir el check `security` en `main`, filtros por ruta de CI (ADR 0019): grupo 10.
   - Instalar SDK .NET 10 (local tiene 8.0.134) antes de `/spec-run 01`.
 
+- Pipeline de specs en paralelo (worktrees, PostgreSQL de tests aislado, cola de merge): diferido por ADR 0029 hasta medir el pipeline en serie. Auto-merge nativo de GitHub cuando la protección de `main` esté configurada.
+
 - Asesoría legal antes de producción: política de privacidad, términos, cookies, obligaciones por país (ADR 0027).
 - Compradores van aparte del staff (ADR 0003). Falta ADR del mecanismo (realm propio o mismo realm sin organización) antes del primer módulo real y antes de `Ecommerce.Bff.Store`.
 - Framework del frontend: ADR pendiente (ADR 0022).

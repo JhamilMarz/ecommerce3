@@ -45,6 +45,7 @@ Registro de decisiones de arquitectura de Ecommerce3. Cada ADR explica una decis
 | [0026](0026-releases-y-migraciones.md) | Releases, versionado y migraciones sin downtime | Propuesto |
 | [0027](0027-privacidad-y-cumplimiento.md) | Privacidad y cumplimiento: América y Europa | Propuesto |
 | [0028](0028-catalogo-autorizacion-preparado-bd.md) | Permisos, roles y menú detrás de proveedores, preparados para BD | Propuesto |
+| [0029](0029-pipeline-specs-en-serie.md) | Pipeline automático de specs en serie | Propuesto |
 
 ## Plantilla
 
