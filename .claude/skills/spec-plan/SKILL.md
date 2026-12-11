@@ -3,7 +3,7 @@ name: spec-plan
 description: Designs a capability through clarifying questions (like /spec) and writes it as several small specs instead of one medium spec. The input can be a capability description, one or more accepted ADRs (e.g. 'ADR 0010' or 'ADR 0007, 0016'), a ROADMAP group (e.g. 'grupo 1'), or an existing spec to redesign. ADR decisions are taken as closed. Use before implementing a feature with /spec-run.
 disable-model-invocation: true
 argument-hint: '<capability description | ADR NNNN[, NNNN] | grupo N>'
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(grep:*), Bash(ls:*), Bash(cat:*), Bash(date:*), Bash(git log:*), Bash(git status:*)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(scripts/spec-lint.sh:*), Bash(scripts/spec-refs.sh:*), Bash(grep:*), Bash(ls:*), Bash(cat:*), Bash(date:*), Bash(git log:*), Bash(git status:*)
 ---
 
 # /spec-plan — Capability planner that writes small specs
@@ -52,10 +52,11 @@ Forms can be combined (`grupo 2 sin validación`, `ADR 0008 solo outbox`): the e
 A small spec is the unit of one branch, one implementer run, one verifier run, and one pull request.
 
 - **Mergeable alone.** After merging it, `main` builds, tests pass, and the change makes sense by itself. If a part cannot leave `main` working and meaningful on its own, it is a step inside a spec, not a separate spec.
-- **3 to 5 implementation steps.** More than 5 is a signal to split.
-- **Reviewable in one sitting.** Guideline: about 15 to 25 files touched, tests included.
-- **One objective sentence.** If the objective needs two sentences, split it.
-- **Deterministic plan.** Each step names the exact files, types, methods, endpoints, HTTP status codes, error codes, tables, and columns. No step leaves a choice to the implementer.
+- **3 to 5 implementation steps.** `scripts/spec-lint.sh` fails outside that range.
+- **Reviewable in one sitting.** About 15 to 25 distinct paths named, tests included. The lint warns above 25 and fails above 35.
+- **One objective sentence.** If the objective needs two sentences, split it. The lint fails otherwise.
+- **Deterministic plan.** Each step names the exact files, types, methods, endpoints, HTTP status codes, error codes, tables, and columns. Decide in the spec everything in the **blocking** list of `docs/platform/conventions.md`, section "Huecos menores"; the implementer decides only the **minor** items, by convention. No vague wording in the plan (`TBD`, `por definir`, `a elegir`, `o similar`, `etc.`, `si es necesario`, `?`): the lint fails on it.
+- **Machine-checkable.** Every criterion the pipeline can check without a person: a `[test]`, or a `` [cmd] `<command>` `` for infrastructure and configuration. `[manual: ...]` only when no command can prove it.
 
 ## Phase 1 — Context
 
@@ -155,13 +156,19 @@ Follow the structure of `.claude/skills/spec/template.md` and the headings of th
 2. **Why** (only if not obvious).
 3. **Scope**: In, and Out. The Out list names the sibling specs that cover the excluded parts.
 4. **Data model**: concrete names, or an explicit "no new data".
-5. **Implementation plan**: 3 to 5 steps. Each step leaves the build green and ends with its tests green. Each step names exact files and names.
-6. **Acceptance criteria**: boolean checklist. Each item has a risk class and a verification tag: `- [ ] [crítico|alto|normal] <criterion> — [test] <test location>` (or `[manual: reason]`, `[n/a: reason]`). Tests are mandatory for every `[crítico]` and `[alto]` item, and for bug fixes. Always include build, full test-suite, and `scripts/verify-rules.sh` criteria. When the spec changes a module's schema, permissions, menu, endpoints, error codes, or events, include a criterion for the `MODULE.md` update.
-7. **Decisions**: Yes/No with a reason. The first spec of the group holds the shared decisions. A decision that comes from an ADR is written as `**Sí:** <decision> — cerrada por ADR NNNN`, so the verifier and later audits know it is not open.
-8. **Risks** (only if relevant).
-9. **What is not in this spec**.
+5. **New names** (`## Nombres nuevos`): every name the spec creates (files, projects, types, members, tests, tables, codes, permissions), in backticks, as `- Crea: ...`. Names the spec mentions but does not create (framework types, packages, names of later specs) go in `- Externos (framework, o fuera de esta spec; no se crean aquí): ...`. `scripts/spec-refs.sh` treats every declared name as expected in this spec and in the specs that depend on it, so a missing name that is not declared is a real finding. Write `ninguno` only if the spec creates nothing.
+6. **Implementation plan**: 3 to 5 steps. Each step leaves the build green and ends with its tests green. Each step names exact files and names.
+7. **Acceptance criteria**: boolean checklist. Each item has a risk class and a verification tag: `- [ ] [crítico|alto|normal] <criterion> — [test] <test location>` (or `` [cmd] `<command>` ``, `[manual: reason]`, `[n/a: reason]`; see `docs/platform/testing.md`). Every `[crítico]` and `[alto]` item, and every bug fix, needs `[test]` (or `[cmd]` when there is no .NET code to test). Always include build, full test-suite, and `scripts/verify-rules.sh` criteria. When the spec changes a module's schema, permissions, menu, endpoints, error codes, or events, include a criterion for the `MODULE.md` update.
+8. **Decisions**: Yes/No with a reason. The first spec of the group holds the shared decisions. A decision that comes from an ADR is written as `**Sí:** <decision> — cerrada por ADR NNNN`, so the verifier and later audits know it is not open.
+9. **Risks** (only if relevant).
+10. **What is not in this spec**.
 
 Before saving, check each spec against every hard rule in `CLAUDE.md` (section Hard rules). In particular: a schema change is a `modules/<Module>/db/NNN__slug.sql` script plus the `MODULE.md` update in the same step; new error codes go in `MODULE.md`; every endpoint gets the minimum test set (rule 17).
+
+Then run the mechanical checks on the whole group and fix every problem before Phase 5:
+
+- `scripts/spec-lint.sh <first NN>-<last NN>`: no `FAIL`. A `WARN` stays only with a reason (say it in Phase 6).
+- `scripts/spec-refs.sh <NN>` for each spec: `not declared` must be 0. Each name listed there is either missing from `## Nombres nuevos` (add it to `Crea` or `Externos`) or stale (fix the spec).
 
 Every new spec is in Draft status. Never mark a spec as Approved. The user does that after reading it.
 
@@ -178,6 +185,7 @@ Spec status is not tracked in `ROADMAP.md`; `scripts/spec-status.sh` reads it fr
 Show:
 
 - The list of created files.
+- The `Result` line of `scripts/spec-lint.sh` for each spec, and the reason for any `WARN`.
 - Reminder: all new specs are Draft. Read them and change each status to Approved when ready.
 - Next step: `/spec-run NN` for the first spec of the group, once it is Approved.
 

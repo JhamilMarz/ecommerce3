@@ -38,6 +38,17 @@ Cada criterio de una spec se etiqueta con su clase:
 
 Formato en la spec: `- [ ] [crítico] <criterio> — [test] <ruta del test>`.
 
+Etiquetas de verificación, al final de cada criterio:
+
+| Etiqueta | Uso |
+|----------|-----|
+| `[test] <ruta del test>` | Un test automatizado lo prueba. Obligatoria para `[crítico]` y `[alto]` en código .NET |
+| `` [cmd] `<comando>` `` | Un comando de shell lo prueba: código de salida 0 = cumple. Para infraestructura y configuración (compose, CI, YAML) donde no hay test .NET. Vale como `[test]` para `[crítico]` y `[alto]` |
+| `[manual: motivo]` | Solo una persona puede comprobarlo. El pipeline no lo verifica; evitarlo si un comando lo prueba |
+| `[n/a: motivo]` | No aplica a esta spec |
+
+`scripts/spec-lint.sh` comprueba estas reglas.
+
 ## Umbrales de cobertura (bloquean el PR)
 
 - `platform/` auth, permisos y tenant: branch ≥ 90 %.

@@ -54,6 +54,11 @@ public sealed record ModuleSchema
 
 `IServiceCollection` y `IConfiguration` vienen de `Microsoft.Extensions.*`; `IEndpointRouteBuilder` de `Microsoft.AspNetCore.Routing`. El proyecto declara `<FrameworkReference Include="Microsoft.AspNetCore.App" />`.
 
+## Nombres nuevos
+
+- Crea: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `Ecommerce.slnx`, `platform/src/Ecommerce.Platform.Abstractions/Ecommerce.Platform.Abstractions.csproj`, `Ecommerce.Platform.Abstractions`, `Platform.Abstractions`, `Modules/IModule.cs`, `Modules/ModuleSchema.cs`, `IModule`, `IModule.MapEndpoints`, `AddServices`, `MapEndpoints`, `ModuleSchema`, `platform/tests/Ecommerce.Platform.Tests/Ecommerce.Platform.Tests.csproj`, `platform/tests/Ecommerce.Platform.Tests/Modules/ModuleSchemaTests.cs`, `ModuleSchemaTests.cs`, `Valid_name_is_kept`, `Same_name_is_equal`, `Invalid_name_throws`.
+- Externos (framework, o fuera de esta spec; no se crean aquí): `IServiceCollection`, `IConfiguration`, `IEndpointRouteBuilder`, `ArgumentException`, `FrameworkReference`, `OutputType`, `Exe`, `TargetFramework`, `net10.0`, `Nullable`, `ImplicitUsings`, `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`, `InvariantGlobalization`, `ManagePackageVersionsCentrally`, `PackageVersion`, `rollForward`, `latestFeature`, `allowPrerelease`, `xunit.v3`, `xunit.runner.visualstudio`, `coverlet.collector`, `NSubstitute`, `Shouldly`, `docker-compose.yml`, `ci.yml`, `Permissions`, `Menu`, `IClock`, `MapModules`.
+
 ## Plan de implementación
 
 1. **Archivos raíz.** Crear en la raíz del repositorio:

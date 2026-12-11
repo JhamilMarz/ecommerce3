@@ -4,7 +4,7 @@ description: Runs the implement-verify loop for one Approved spec. Launches the 
 disable-model-invocation: true
 argument-hint: '<NN | NN-slug> [--verifier opus|sonnet]'
 model: sonnet
-allowed-tools: Agent, SendMessage, Read, Edit, Write, Grep, Glob, AskUserQuestion, Bash(scripts/spec-report.sh:*), Bash(scripts/spec-refs.sh:*), Bash(scripts/verify-rules.sh:*), Bash(scripts/spec-snapshot.sh:*), Bash(git status:*), Bash(git branch:*), Bash(git diff:*), Bash(git log:*), Bash(date:*), Bash(ls:*)
+allowed-tools: Agent, SendMessage, Read, Edit, Write, Grep, Glob, AskUserQuestion, Bash(scripts/spec-report.sh:*), Bash(scripts/spec-refs.sh:*), Bash(scripts/spec-lint.sh:*), Bash(scripts/verify-rules.sh:*), Bash(scripts/spec-snapshot.sh:*), Bash(git status:*), Bash(git branch:*), Bash(git diff:*), Bash(git log:*), Bash(date:*), Bash(ls:*)
 ---
 
 # /spec-run — Implement and verify one spec
@@ -123,7 +123,8 @@ The last entry of the file always shows where the run is. If a run ends without 
 2. Run `scripts/spec-refs.sh <NN>`.
    - The spec status must mean Approved in any language. Otherwise stop: "Run `/spec-audit NN` and approve the spec first."
    - Every dependency must be Implemented. Otherwise stop and name the dependency.
-   - If files named by the spec changed since the baseline date, warn and ask: continue, or run `/spec-audit NN` first (recommended).
+   - If files named by the spec changed since the baseline date, or any name is *not declared*, warn and ask: continue, or run `/spec-audit NN` first (recommended).
+   - Run `scripts/spec-lint.sh <NN>`. A `FAIL` stops the run: "Run `/spec-audit NN` first." A `WARN` does not stop it.
    - Every stop in this phase writes a `validation failed` event. Continuing after a warning writes a `warning accepted` event.
 3. Check git state from the session context. Two kinds of uncommitted changes on `main` do not count:
    - Changes under `specs/reports/`: the report file may exist before the branch does.

@@ -71,3 +71,34 @@ modules/<Module>/
 - Ids `uuid` v7 generados en la aplicación.
 - Fechas `timestamptz`, siempre UTC, obtenidas de `IClock`.
 - Concurrencia optimista con `xmin` en entidades editables.
+
+## Huecos menores
+
+Qué puede decidir el `spec-implementer` cuando la spec no lo dice, y qué no. Lo leen `spec-implementer`, `spec-verifier` y `/spec-plan`.
+
+**Regla general:** si cambiar la elección después obliga a tocar otro módulo, un cliente, la base de datos, un `MODULE.md` o `docs/platform/*`, es **bloqueante**. Si no, es **menor**.
+
+**Menor.** El implementer aplica las convenciones de este documento, sigue trabajando y lo registra en su reporte como `ASSUMED: <qué> — <regla usada>`:
+
+- Nombres de miembros privados o internos, variables locales y helpers privados.
+- Nombres de métodos de test y de clases auxiliares de test, si la spec no los da.
+- Archivo donde va un tipo que la spec nombra, según la estructura de este documento.
+- Valores de datos de test, salvo los que fija el criterio.
+- Texto de los logs, sin datos personales (regla 14).
+- Comentarios y orden del código cuando el comportamiento no cambia.
+- Versión de un paquete que la spec ya nombra: la última estable.
+
+**Bloqueante.** Nunca se asume; el implementer reporta un `GAP`:
+
+- API pública: tipos y miembros de `Contracts`, firmas públicas de `platform/*`.
+- Endpoints: ruta, verbo, forma del request y del response, status, código de error.
+- SQL: tablas, columnas, tipos, constraints, índices, número de script.
+- Permisos, roles, menú, tenant, autenticación.
+- Paquete NuGet nuevo, proyecto nuevo, evento de integración (nombre o payload).
+- Claves de configuración y variables de entorno.
+- Reglas de negocio visibles: validaciones, límites, valores por defecto.
+- Cualquier cosa que contradiga la spec, un ADR o una hard rule.
+- Cambiar un test existente (regla 19).
+
+**Control.** El `spec-verifier` revisa cada `ASSUMED`: uno que cae en la lista bloqueante es una desviación bloqueante. Más de 5 `ASSUMED` en una spec indica que la spec es vaga: el verifier lo anota como observación para `/spec-plan`, sin bloquear.
+

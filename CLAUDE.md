@@ -52,6 +52,7 @@ Ecommerce.slnx  Directory.Build.props  Directory.Packages.props
 - Test (Docker required): `dotnet test Ecommerce.slnx --nologo -v q 2>&1 | grep -E "^\s*Failed [A-Z][A-Za-z0-9_.]+|Passed!|Failed!|error" | head -n 60`
 - One test: `dotnet test <project> --filter "FullyQualifiedName~<TestName>"`
 - Rules check: `scripts/verify-rules.sh [base]`
+- Spec checks: `scripts/spec-lint.sh NN[-MM]`, `scripts/spec-refs.sh NN`
 - Local infra: `docker compose up -d` (PostgreSQL only, Standalone mode); `--profile idp` adds Keycloak.
 
 ## Hard rules
@@ -95,4 +96,4 @@ Each rule is checked by `scripts/verify-rules.sh` (marked [script]), by `tests/E
 - Spec workflow: `/spec-plan "<capability>" | ADR NNNN[, NNNN] | grupo N` (several small specs; ADR decisions are closed) or `/spec` (one spec) write Draft specs in `specs/`. `/spec-audit NN` checks a Draft spec against the code. The user changes the status to `Aprobado`. `/spec-run NN` runs the implement-verify loop (max 3 rounds) and stops at approval. The user ships with `scripts/spec-ship-auto.sh NN`.
 - Agents in `.claude/agents/`: `spec-implementer` (sonnet; implements one Approved spec literally on branch `spec-NN-slug`, never commits, reports GAP on ambiguity) and `spec-verifier` (read-only audit; APPROVED or REJECTED).
 - `spec` and `spec-impl` are pinned upstream skills (`skills-lock.json`, `Klerith/fernando-skills`). They are generic; do not edit them. `spec-plan`, `spec-audit`, `spec-run` and the agents are local and follow this file.
-- Scripts: `spec-report.sh` (run reports in `specs/reports/`), `spec-refs.sh`, `spec-snapshot.sh`, `spec-status.sh`, `spec-pr.sh`, `spec-ship-auto.sh`, `spec-usage.sh`, `verify-rules.sh`.
+- Scripts: `spec-report.sh` (run reports in `specs/reports/`), `spec-lint.sh` (spec shape: size, determinism, criteria tags), `spec-refs.sh` (spec vs code; names declared in `## Nombres nuevos`), `spec-snapshot.sh`, `spec-status.sh`, `spec-pr.sh`, `spec-ship-auto.sh`, `spec-usage.sh`, `verify-rules.sh`.

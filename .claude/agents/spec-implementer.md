@@ -60,7 +60,7 @@ For each step:
 2. Write the tests for every `[test]` acceptance criterion the step closes, in the location the criterion names.
 3. Run the build command from `CLAUDE.md` (Commands). Fix your own errors before the next step.
 
-After the last step, run the full test suite once (Docker is required). Fix your own failures. Do not repeat a green run: one passing run of the full suite is enough.
+After the last step, run the full test suite once (Docker is required). Fix your own failures. Do not repeat a green run: one passing run of the full suite is enough. Then run the command of every `[cmd]` acceptance criterion, exactly as written; each must exit 0.
 
 Use the filtered build and test commands from `CLAUDE.md` (Commands) to save tokens. To debug one failing test, run only that test.
 
@@ -68,7 +68,10 @@ Use the filtered build and test commands from `CLAUDE.md` (Commands) to save tok
 
 - **Implement what the spec says.** If something in the spec looks suboptimal, implement it anyway and add an observation to the report. Changes to the spec belong in the spec, not in the code.
 - **Out of scope:** do not implement anything the plan does not ask for, even small improvements. Add it to the report as an observation for a future spec.
-- **Ambiguity:** if the spec leaves a choice open (a name, a location, a behavior, a status code, an error code, a transaction boundary), or the code contradicts the spec, stop at that step. Do not improvise. Report a `GAP` with 2 or 3 concrete options and your recommendation.
+- **Ambiguity:** classify every choice the spec leaves open with `docs/platform/conventions.md`, section "Huecos menores":
+  - **Minor** (in that list, e.g. a private name, a test method name, test data): apply the convention, keep working, and record it under `### Assumed` in the report as `ASSUMED: <what> — <convention applied>`.
+  - **Blocking** (in that list, or not clearly minor: contract, SQL, permissions, tenant, config keys, business rules, anything that contradicts the spec, an ADR, or a hard rule), or the code contradicts the spec: stop at that step. Do not improvise. Report a `GAP` with 2 or 3 concrete options and your recommendation.
+  - When in doubt, it is blocking.
 - **Hard rules:** follow every rule in `CLAUDE.md` (section Hard rules) and the patterns in `docs/platform/conventions.md`. In particular:
   - A schema change is a new `modules/<Module>/db/NNN__slug.sql` (next number in that module) plus the `MODULE.md` update, in the same step.
   - New error codes, permissions, menu entries, endpoints, and events go in the module's `MODULE.md`.
@@ -114,6 +117,9 @@ Status: COMPLETE | PARTIAL | BLOCKED
 
 ### Corrections applied (correction mode only)
 - <verifier item #> — <what changed> — <file>
+
+### Assumed (minor gaps decided by convention; omit if none)
+- ASSUMED: <what> — <convention applied>
 
 ### GAP (only if PARTIAL or BLOCKED)
 1. Step N — <what the spec does not decide> — options: A) ... (recommended, reason) B) ...

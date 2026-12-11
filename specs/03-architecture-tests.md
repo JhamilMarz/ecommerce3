@@ -59,6 +59,11 @@ Referencia automática de módulos futuros: el `.csproj` incluye `<ProjectRefere
 
 `MutableStaticState` marca: campos `static` que no son `readonly` ni `const`, y campos `static readonly` cuyo tipo es `List<>`, `Dictionary<,>`, `HashSet<>`, `Queue<>`, `Stack<>`, `ConcurrentDictionary<,>` o `ConcurrentBag<>`. Excluye tipos y campos generados por el compilador (atributo `CompilerGeneratedAttribute`, o nombre que empieza con `<`) y el tipo `Program`.
 
+## Nombres nuevos
+
+- Crea: `tests/Ecommerce.Architecture.Tests/Ecommerce.Architecture.Tests.csproj`, `Ecommerce.ArchFixtures`, `Discovery/ModuleAssemblies.cs`, `Discovery/ModuleAssembliesTests.cs`, `tests/Ecommerce.Architecture.Tests/Discovery/ModuleAssembliesTests.cs`, `ModuleAssembliesTests.cs`, `DiscoverModules`, `DiscoverPlatform`, `DiscoverHost`, `Rules/ArchitectureRules.cs`, `ArchitectureRules.cs`, `Rules/BoundaryRulesTests.cs`, `BoundaryRulesTests.cs`, `Rules/StaticStateRulesTests.cs`, `StaticStateRulesTests.cs`, `ContractsDependsOnInternals`, `CoreDependsOnApi`, `ModuleDependsOnOtherModuleInternals`, `PlatformDependsOnModulesOrHost`, `MutableStaticState`, `Module_depending_on_other_module_contracts_is_allowed`, `Module_depending_on_other_module_core_is_reported`, `ModA.Core.ThingA`, `ModB.Core.ThingB`, `ModA.Core.LeaksIntoB`, `ModA.Core.UsesApi`, `ModA.Contracts.UsesCore`, `Platform.UsesModule`, `LeaksIntoB`, `UsesApi`, `UsesCore`, `UsesModule`, `StaticBad`, `StaticOk`.
+- Externos (framework, o fuera de esta spec; no se crean aquí): `AppContext.BaseDirectory`, `CompilerGeneratedAttribute`, `ConcurrentBag`, `ConcurrentDictionary`, `Dictionary`, `HashSet`, `Queue`, `OutputType`, `Exe`, `ProjectReference`, `Program`.
+
 ## Plan de implementación
 
 1. **Proyecto y descubrimiento.** Crear `tests/Ecommerce.Architecture.Tests/Ecommerce.Architecture.Tests.csproj` (`OutputType` `Exe`; referencias a `Ecommerce.Platform.Abstractions`, `Ecommerce.Platform.Web`, `Ecommerce.Host` y el comodín de módulos; paquetes de test y `NetArchTest.Rules`, versión estable más reciente, MIT, en `Directory.Packages.props`), `Discovery/ModuleAssemblies.cs` y `Discovery/ModuleAssembliesTests.cs`. Agregar a `Ecommerce.slnx`.

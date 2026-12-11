@@ -129,3 +129,9 @@ scripts/spec-ship-auto.sh 01
 # repetir con 02, 03, 04 (aprobar cada una antes de su /spec-run)
 /spec-plan grupo 2
 ```
+
+# Pipeline en Python
+
+scripts/spec_pipeline.py run 06-10 [--parallel 2] [--budget-usd 15]
+scripts/spec_pipeline.py status
+scripts/spec_pipeline.py resume

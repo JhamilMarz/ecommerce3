@@ -59,6 +59,11 @@ Las acciones se fijan por SHA de commit con el tag en un comentario (`uses: acti
 | `github-actions` | `/` |
 | `dotnet-sdk` | `/` |
 
+## Nombres nuevos
+
+- Crea: `.config/dotnet-tools.json`, `.github/workflows/ci.yml`, `ci.yml`, `.github/dependabot.yml`, `dependabot.yml`, `coverage-report/SummaryGithub.md`.
+- Externos (framework, o fuera de esta spec; no se crean aquí): `actions/checkout`, `actions/setup-dotnet`, `setup-dotnet`, `global-json-file`, `dotnet-reportgenerator-globaltool`, `dotnet-sdk`, `github-actions`, `package-ecosystem`, `pull_request`, `pull_request_target`, `security.yml`, `codeql.yml`, `image.yml`, `nightly.yml`.
+
 ## Plan de implementación
 
 1. **Herramienta de cobertura.** Crear `.config/dotnet-tools.json` (manifiesto, `version: 1`, `isRoot: true`) con `dotnet-reportgenerator-globaltool` en su última versión estable (Apache 2.0). `dotnet tool restore` funciona.
@@ -68,13 +73,13 @@ Las acciones se fijan por SHA de commit con el tag en un comentario (`uses: acti
 ## Criterios de aceptación
 
 - [ ] [normal] `ci.yml` y `dependabot.yml` son YAML válido — [manual: comando de validación del paso 2]
-- [ ] [alto] Toda línea `uses:` de `ci.yml` termina en un SHA de 40 hex y un comentario con el tag — [manual: `grep -nE 'uses:' .github/workflows/ci.yml` y revisión]
-- [ ] [alto] `ci.yml` declara `permissions: contents: read` y no usa `pull_request_target` — [manual: lectura]
+- [ ] [alto] Toda línea `uses:` de `ci.yml` termina en un SHA de 40 hex y un comentario con el tag — [cmd] `! grep -E 'uses:' .github/workflows/ci.yml | grep -vE '@[0-9a-f]{40} # '`
+- [ ] [alto] `ci.yml` declara `permissions: contents: read` y no usa `pull_request_target` — [cmd] `grep -A1 -E '^permissions:' .github/workflows/ci.yml | grep -q 'contents: read' && ! grep -q pull_request_target .github/workflows/ci.yml`
 - [ ] [normal] El job se llama `ci` — [manual: lectura]
 - [ ] [normal] En local, restore, format, build `-warnaserror`, test con cobertura y reportgenerator terminan sin error — [manual: comandos del paso 2]
 - [ ] [normal] `coverage-report/SummaryGithub.md` se genera — [manual: comprobar el archivo tras el paso anterior]
 - [ ] [normal] `dependabot.yml` cubre `nuget`, `docker-compose`, `github-actions`, `dotnet-sdk` — [manual: lectura]
-- [ ] [alto] El PR de esta spec muestra el check `ci` en verde en GitHub — [manual: comprobar en el PR]
+- [ ] [normal] El PR de esta spec muestra el check `ci` en verde en GitHub — [n/a: lo exige `scripts/spec-ship-auto.sh`, que no hace merge sin CI verde]
 - [ ] [normal] Configurar en GitHub la protección de `main` (PR obligatorio, check `ci` requerido) y activar secret scanning con push protection — [manual: ajustes del repositorio, lo hace el usuario]
 - [ ] [normal] `scripts/verify-rules.sh` no reporta FAIL — [manual: comando]
 

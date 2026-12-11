@@ -46,6 +46,10 @@ POSTGRES_PORT=5432
 ConnectionStrings__Ecommerce=Host=localhost;Port=5432;Database=ecommerce;Username=ecommerce;Password=ecommerce_dev
 ```
 
+## Nombres nuevos
+
+- Crea: `docker-compose.yml`, `docker/postgres/init/01__create_databases.sql`, `.env.example`, `ecommerce_dev`, `keycloak_dev`.
+
 ## Plan de implementación
 
 1. **Init SQL.** Crear `docker/postgres/init/01__create_databases.sql` con `CREATE ROLE ecommerce LOGIN PASSWORD 'ecommerce_dev'`, `CREATE DATABASE ecommerce OWNER ecommerce`, `CREATE ROLE keycloak LOGIN PASSWORD 'keycloak_dev'`, `CREATE DATABASE keycloak OWNER keycloak`. Un comentario inicial indica que los valores son solo de desarrollo.
@@ -54,14 +58,15 @@ ConnectionStrings__Ecommerce=Host=localhost;Port=5432;Database=ecommerce;Usernam
 
 ## Criterios de aceptación
 
-- [ ] [normal] `docker compose config -q` termina sin error — [manual: comando]
-- [ ] [alto] `docker compose up -d --wait` deja `postgres` en estado `healthy` — [manual: comando, requiere Docker]
-- [ ] [alto] Con el contenedor arriba, `psql` conecta como `ecommerce` a la base `ecommerce` (`docker compose exec -e PGPASSWORD=ecommerce_dev postgres psql -h localhost -U ecommerce -d ecommerce -c 'select 1'`) — [manual: comando]
-- [ ] [alto] Igual como `keycloak` a la base `keycloak` con `keycloak_dev` — [manual: comando]
-- [ ] [alto] El rol `ecommerce` puede ejecutar `create schema probe` en su base — [manual: comando; luego `drop schema probe`]
-- [ ] [normal] `docker compose down -v` borra el volumen y un nuevo `up` recrea ambas bases — [manual: comando]
-- [ ] [normal] `git check-ignore .env.example` no devuelve ruta; `git check-ignore .env` sí — [manual: comando]
+- [ ] [normal] `docker compose config -q` termina sin error — [cmd] `docker compose config -q`
+- [ ] [alto] `docker compose up -d --wait` deja `postgres` en estado `healthy` — [cmd] `docker compose up -d --wait`
+- [ ] [alto] Con el contenedor arriba, `psql` conecta como `ecommerce` a la base `ecommerce` (`docker compose exec -e PGPASSWORD=ecommerce_dev postgres psql -h localhost -U ecommerce -d ecommerce -c 'select 1'`) — [cmd] `docker compose exec -T -e PGPASSWORD=ecommerce_dev postgres psql -h localhost -U ecommerce -d ecommerce -c 'select 1'`
+- [ ] [alto] Igual como `keycloak` a la base `keycloak` con `keycloak_dev` — [cmd] `docker compose exec -T -e PGPASSWORD=keycloak_dev postgres psql -h localhost -U keycloak -d keycloak -c 'select 1'`
+- [ ] [alto] El rol `ecommerce` puede ejecutar `create schema probe` en su base — [cmd] `docker compose exec -T -e PGPASSWORD=ecommerce_dev postgres psql -h localhost -U ecommerce -d ecommerce -v ON_ERROR_STOP=1 -c 'create schema probe' -c 'drop schema probe'`
+- [ ] [normal] `docker compose down -v` borra el volumen y un nuevo `up` recrea ambas bases — [cmd] `docker compose down -v && docker compose up -d --wait`
+- [ ] [normal] `git check-ignore .env.example` no devuelve ruta; `git check-ignore .env` sí — [cmd] `! git check-ignore -q .env.example && git check-ignore -q .env`
 - [ ] [normal] El volumen de datos es nombrado (`pgdata`), no bind mount — [manual: lectura del compose]
+- [ ] [normal] Build y suite de tests sin cambios — [n/a: la spec no toca código .NET]
 - [ ] [normal] `scripts/verify-rules.sh` no reporta FAIL — [manual: comando]
 
 ## Decisiones
