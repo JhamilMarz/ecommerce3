@@ -1,6 +1,6 @@
 # SPEC 05 — Workflow `ci` y Dependabot
 
-> **Status:** Borrador
+> **Status:** Aprobado
 > **Depends on:** SPEC 01, SPEC 02, SPEC 03
 > **Part of:** Esqueleto (SPEC 01–05)
 > **Date:** 2026-12-10

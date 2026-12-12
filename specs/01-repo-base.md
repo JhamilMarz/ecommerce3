@@ -1,6 +1,6 @@
 # SPEC 01 — Base del repositorio y Platform.Abstractions
 
-> **Status:** Borrador
+> **Status:** Aprobado
 > **Depends on:** ninguno
 > **Part of:** Esqueleto (SPEC 01–05)
 > **Date:** 2026-12-10

@@ -1,6 +1,6 @@
 # SPEC 03 — Tests de arquitectura
 
-> **Status:** Borrador
+> **Status:** Aprobado
 > **Depends on:** SPEC 01, SPEC 02
 > **Part of:** Esqueleto (SPEC 01–05)
 > **Date:** 2026-12-10

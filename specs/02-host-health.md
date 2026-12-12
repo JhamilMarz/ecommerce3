@@ -1,6 +1,6 @@
 # SPEC 02 — Platform.Web, Host y health checks
 
-> **Status:** Borrador
+> **Status:** Aprobado
 > **Depends on:** SPEC 01
 > **Part of:** Esqueleto (SPEC 01–05)
 > **Date:** 2026-12-10

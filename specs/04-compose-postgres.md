@@ -1,6 +1,6 @@
 # SPEC 04 — Docker Compose con PostgreSQL
 
-> **Status:** Borrador
+> **Status:** Aprobado
 > **Depends on:** ninguno
 > **Part of:** Esqueleto (SPEC 01–05)
 > **Date:** 2026-12-10
