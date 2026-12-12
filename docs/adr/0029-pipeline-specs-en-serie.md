@@ -1,6 +1,6 @@
 # 0029. Pipeline automático de specs en serie
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-11
 
 ## Contexto

@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(ffplay -nodisp -autoexit -loglevel quiet -volume 80 \"$CLAUDE_PROJECT_DIR\"/.pipeline/dragon-studio.mp3 >/dev/null 2>&1 &)"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -204,3 +204,7 @@ scripts/spec_pipeline_serie.py answer 03 "..."  # responder
 scripts/spec_pipeline_serie.py resume
 /spec-plan grupo 2
 ```
+
+
+# Diferencia entre /spec-run y .py
+Algo que /spec-run hace y el pipeline no: marcar en ROADMAP.md el hueco que cierra un spec. Esa edición necesita juicio, así que queda manual.
