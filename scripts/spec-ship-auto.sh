@@ -155,7 +155,7 @@ elif ! wait_ci; then
 The PR stays open. Options:
   - Flaky (Testcontainers, network): gh run rerun $run --failed, then re-run this command.
   - Real failure: fix on $branch (or ask Claude with the log above), then re-run this command.
-    Reproduce locally first: dotnet test Ecommerce.slnx
+    Reproduce locally first: scripts/test.sh
   - Give up for now: leave the PR open, or close it with gh pr close $pr.
 Full log: gh run view $run --log-failed
 EOF

@@ -257,21 +257,23 @@ def filtered(text: str, pattern: str, n: int) -> str:
 def gate(path: Path) -> tuple[bool, str, str]:
     """Build, tests, verify-rules and [cmd] criteria on the current tree. Returns ok, summary, failures."""
     fails, parts = [], []
-    if (ROOT / "Ecommerce.slnx").exists():
-        b = sh("dotnet build Ecommerce.slnx --nologo -v q 2>&1", timeout=1800)
+    # Build and test only through the wrappers (CLAUDE.md, Commands): the toolchain lives in one place.
+    wrappers = [ROOT / "scripts" / "build.sh", ROOT / "scripts" / "test.sh"]
+    if all(w.exists() for w in wrappers):
+        b = sh("scripts/build.sh 2>&1", timeout=1800)
         if b.returncode:
-            fails.append("dotnet build FAILED:\n" + filtered(b.stdout, r"error|FAILED", 30))
+            fails.append("scripts/build.sh FAILED:\n" + b.stdout[-3000:])
         parts.append("build " + ("FAIL" if b.returncode else "OK"))
         if not b.returncode:
-            t = sh("dotnet test Ecommerce.slnx --nologo -v q 2>&1", timeout=3600)
-            counts = re.findall(r"(Passed|Failed)!.*?Failed:\s*(\d+), Passed:\s*(\d+).*?Total:\s*(\d+)", t.stdout)
-            passed = sum(int(c[2]) for c in counts)
-            total = sum(int(c[3]) for c in counts)
+            t = sh("scripts/test.sh 2>&1", timeout=3600)
             if t.returncode:
-                fails.append("dotnet test FAILED:\n" + filtered(t.stdout, r"^\s*Failed [A-Z]|Failed!|error", 60))
-            parts.append((f"tests {passed}/{total}" if counts else "tests") + (" FAIL" if t.returncode else " OK"))
+                fails.append("scripts/test.sh FAILED:\n" + t.stdout[-6000:])
+            parts.append("tests " + ("FAIL" if t.returncode else "OK"))
+    elif (ROOT / "Ecommerce.slnx").exists():
+        fails.append("Ecommerce.slnx exists but scripts/build.sh or scripts/test.sh is missing (CLAUDE.md, Commands)")
+        parts.append("build/tests FAIL (wrappers missing)")
     else:
-        parts.append("build/tests n/a (no Ecommerce.slnx)")
+        parts.append("build/tests n/a (no solution yet)")
     v = sh("scripts/verify-rules.sh 2>&1")
     m = re.search(r"Summary: (\d+) FAIL, (\d+) WARN", v.stdout)
     parts.append(f"verify-rules {m.group(1)} FAIL {m.group(2)} WARN" if m else "verify-rules ?")

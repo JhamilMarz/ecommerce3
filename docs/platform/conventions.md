@@ -86,7 +86,6 @@ Qué puede decidir el `spec-implementer` cuando la spec no lo dice, y qué no. L
 - Valores de datos de test, salvo los que fija el criterio.
 - Texto de los logs, sin datos personales (regla 14).
 - Comentarios y orden del código cuando el comportamiento no cambia.
-- Versión de un paquete que la spec ya nombra: la última estable.
 
 **Bloqueante.** Nunca se asume; el implementer reporta un `GAP`:
 
@@ -95,6 +94,7 @@ Qué puede decidir el `spec-implementer` cuando la spec no lo dice, y qué no. L
 - SQL: tablas, columnas, tipos, constraints, índices, número de script.
 - Permisos, roles, menú, tenant, autenticación.
 - Paquete NuGet nuevo, proyecto nuevo, evento de integración (nombre o payload).
+- Versión de un paquete, del SDK o de una herramienta; comando, flag o archivo de configuración de una herramienta. Salen solo de `## Verificación de herramientas` de la spec. Si la spec no lo fija, o el comando fijado falla tal como está escrito, es `GAP`.
 - Claves de configuración y variables de entorno.
 - Reglas de negocio visibles: validaciones, límites, valores por defecto.
 - Cualquier cosa que contradiga la spec, un ADR o una hard rule.

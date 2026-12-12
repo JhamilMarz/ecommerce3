@@ -21,9 +21,9 @@ Read only: `CLAUDE.md`, the spec, the output of the two scripts below, the docs 
 ## Steps
 
 1. Run `scripts/spec-lint.sh <NN>` and `scripts/spec-refs.sh <NN>`.
-2. Review only what they flag, with `/spec-audit` Phase 3 items 2 (changed files), 3 (names not declared) and 7 (ADRs).
+2. Review only what they flag, with `/spec-audit` Phase 3 items 2 (changed files), 3 (names not declared), 7 (ADRs) and 8 (toolchain verification).
 3. Apply the **factual fixes**: a renamed name (evidence: the current name in the code), a name missing from `## Nombres nuevos` (add it to `Crea` or `Externos`), the next free SQL script number, an ADR replaced by another ADR whose decision is the same. Add or update the header line `> **Audited:** <today, from date +%F>` after `Date`.
-4. Everything else is a **decision**: a removed name with no clear replacement, a behavior change in a flagged file that the spec relies on, a lint `FAIL` that needs a design choice, a blocking item of `docs/platform/conventions.md` "Huecos menores" left open.
+4. Everything else is a **decision**: a fact of `## Verificación de herramientas` that fails or behaves differently when re-run (include the exact output line), a version or command with no row in that section, a removed name with no clear replacement, a behavior change in a flagged file that the spec relies on, a lint `FAIL` that needs a design choice, a blocking item of `docs/platform/conventions.md` "Huecos menores" left open.
 5. Run both scripts again. Report what is still flagged.
 
 ## Output

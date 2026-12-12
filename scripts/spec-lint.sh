@@ -25,6 +25,8 @@ FILES_FAIL=35
 # Words that leave a choice to the implementer. Checked in the plan, outside backticks and code blocks.
 VAGUE_CASE='TBD|TODO|FIXME'
 VAGUE='por definir|a definir|a elegir|o similar|etc\.|según convenga|si hace falta|si es necesario|\?|¿'
+# Words that leave a version or a tool choice to the implementer (CLAUDE.md, hard rule 20).
+UNPINNED='última estable|última versión|más reciente|versión actual|al implementar|latest|newest|most recent'
 
 resolve() {
   local arg="$1" f
@@ -40,7 +42,7 @@ section() {
 
 # Text without fenced code blocks and without backtick spans.
 prose() {
-  awk '/^```/{c = !c; next} !c' | sed -E 's/`[^`]*`/X/g'
+  awk '/^```/{c = !c; print ""; next} { print (c ? "" : $0) }' | sed -E 's/`[^`]*`/X/g'
 }
 
 lint_one() {
@@ -73,6 +75,14 @@ lint_one() {
   [ -z "$(section "$spec" 'Decisiones|Decisions')" ] && fail "section: missing '## Decisiones'"
   [ -z "$(section "$spec" 'Nombres nuevos|New names' | grep -E '`[^`]+`|[Nn]inguno|[Nn]one')" ] &&
     fail "section: missing or empty '## Nombres nuevos' (list in backticks, or 'ninguno')"
+  local toolchain
+  toolchain=$(section "$spec" 'Verificación de herramientas|Toolchain verification')
+  if [ -z "$(echo "$toolchain" | grep -E '^\|.*\|.*\||[Nn]inguno|[Nn]one|[Vv]er SPEC|[Ss]ee SPEC')" ]; then
+    fail "section: missing or empty '## Verificación de herramientas' (table of executed facts, 'ver SPEC NN', or 'ninguno' with reason)"
+  fi
+  local unpinned
+  unpinned=$(prose < "$spec" | grep -noiE "(^|[^[:alnum:]_])(${UNPINNED})([^[:alnum:]_]|$)" | head -n 5 | tr '\n' ' ' || true)
+  [ -n "$unpinned" ] && fail "unpinned: a version or tool choice is left to the implementer (line:word) $unpinned; pin the value verified in the probe"
 
   # Plan: step count, every step names something concrete, no vague words.
   local steps=0

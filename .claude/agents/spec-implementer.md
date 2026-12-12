@@ -72,6 +72,8 @@ Use the filtered build and test commands from `CLAUDE.md` (Commands) to save tok
   - **Minor** (in that list, e.g. a private name, a test method name, test data): apply the convention, keep working, and record it under `### Assumed` in the report as `ASSUMED: <what> — <convention applied>`.
   - **Blocking** (in that list, or not clearly minor: contract, SQL, permissions, tenant, config keys, business rules, anything that contradicts the spec, an ADR, or a hard rule), or the code contradicts the spec: stop at that step. Do not improvise. Report a `GAP` with 2 or 3 concrete options and your recommendation.
   - When in doubt, it is blocking.
+- **External facts:** versions, package ids, commands, flags, and tool configuration keys come only from the spec (`## Verificación de herramientas`, plan, criteria) or from files already in the repo. Never look them up, never pick "the latest", never replace a command that fails as written with one that works. Any of these is a `GAP` with the exact error line as evidence.
+- **Build and test:** only through `scripts/build.sh` and `scripts/test.sh` once they exist (`CLAUDE.md`, Commands). In the spec that creates them, write them exactly as the spec says.
 - **Hard rules:** follow every rule in `CLAUDE.md` (section Hard rules) and the patterns in `docs/platform/conventions.md`. In particular:
   - A schema change is a new `modules/<Module>/db/NNN__slug.sql` (next number in that module) plus the `MODULE.md` update, in the same step.
   - New error codes, permissions, menu entries, endpoints, and events go in the module's `MODULE.md`.
@@ -100,7 +102,7 @@ When the prompt includes corrections from `spec-verifier`:
    EOF
    ```
    Keep it short. Do not paste diffs; the verifier reads the working tree. The script adds the date.
-2. Your final message is only a summary for the orchestrator: the `Status:` line, the `dotnet test` line, and the full `GAP` section when the status is `PARTIAL` or `BLOCKED`. If the append failed, say so and paste the full report instead.
+2. Your final message is only a summary for the orchestrator: the `Status:` line, the tests line, and the full `GAP` section when the status is `PARTIAL` or `BLOCKED`. If the append failed, say so and paste the full report instead.
 
 ```
 ## Implementer — SPEC NN (<round N | correction round N>)
@@ -112,8 +114,8 @@ Status: COMPLETE | PARTIAL | BLOCKED
 
 ### Tests
 - New or changed: <test classes and methods>
-- dotnet build: OK | FAIL (<first error line>)
-- dotnet test: OK (<passed>/<total>) | FAIL (<failing test names>) | not run (<reason>)
+- build: OK | FAIL (<first error line>)
+- tests: OK (<passed>/<total>) | FAIL (<failing test names>) | not run (<reason>)
 
 ### Corrections applied (correction mode only)
 - <verifier item #> — <what changed> — <file>

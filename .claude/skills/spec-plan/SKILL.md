@@ -3,7 +3,7 @@ name: spec-plan
 description: Designs a capability through clarifying questions (like /spec) and writes it as several small specs instead of one medium spec. The input can be a capability description, one or more accepted ADRs (e.g. 'ADR 0010' or 'ADR 0007, 0016'), a ROADMAP group (e.g. 'grupo 1'), or an existing spec to redesign. ADR decisions are taken as closed. Use before implementing a feature with /spec-run.
 disable-model-invocation: true
 argument-hint: '<capability description | ADR NNNN[, NNNN] | grupo N>'
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(scripts/spec-lint.sh:*), Bash(scripts/spec-refs.sh:*), Bash(grep:*), Bash(ls:*), Bash(cat:*), Bash(date:*), Bash(git log:*), Bash(git status:*)
+allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(scripts/spec-lint.sh:*), Bash(scripts/spec-refs.sh:*), Bash(grep:*), Bash(ls:*), Bash(cat:*), Bash(date:*), Bash(git log:*), Bash(git status:*), Bash(mktemp:*), Bash(mkdir:*), Bash(dotnet:*), Bash(docker:*), Bash(docker compose:*)
 ---
 
 # /spec-plan — Capability planner that writes small specs
@@ -24,6 +24,8 @@ ADRs and their status:
 This skill follows the same method as `/spec`: **ask before writing, never assume, never write code.** The difference is the output. Instead of one medium spec, it writes **several small specs**. Each small spec is implemented by the `spec-implementer` agent, audited by the `spec-verifier` agent, and merged as its own pull request through `/spec-run`.
 
 The implementer follows the spec literally and makes no design decisions. Every decision must therefore be in the spec. A gap in the spec becomes a blocked implementation later.
+
+**Decided is not the same as verified.** An ADR or an answer decides *what* to use. Only running it proves *how* it works in this repo's toolchain today. Every external fact a spec names is executed in Phase 2b before the spec is written (hard rule 20 of `CLAUDE.md`). Model memory about tools, packages, versions, flags, and defaults is never evidence: tools change between versions, and a fact from memory becomes a stopped pipeline later.
 
 Reply in the language of the user's prompt. Write the specs in the language of the existing specs.
 
@@ -95,6 +97,36 @@ Stop asking only when, **for every small spec you plan to write**, you can answe
 1. Which files appear or change?
 2. What is the first executable step, and what is the last?
 3. How is each acceptance criterion verified?
+4. Which external facts does it rely on? Each one goes to Phase 2b.
+
+## Phase 2b — Toolchain verification
+
+Goal: no spec states an external fact that nobody has executed. Do this before the breakdown, because a result can change the breakdown or raise a new question.
+
+**What counts as an external fact.** Anything the spec takes from outside the repo's own code:
+
+- SDK, runtime, and tool versions; the version files that pin them.
+- Package ids and exact versions.
+- Commands, subcommands, and flags the spec, a `[cmd]` criterion, a script, CI, or `CLAUDE.md` (Commands) will run.
+- Keys of tool configuration files, and project properties a tool requires.
+- Output of a tool that a script or a criterion parses.
+- Behavior of two or more tools used together (for example a test framework with its runner and its coverage tool).
+
+**How to verify.**
+
+1. List every external fact of every planned spec. Include the commands of `CLAUDE.md` (Commands) the group creates or relies on: they are hypotheses until a probe runs them.
+2. Create a throwaway probe outside the repo (`mktemp -d`). Never in the repo; it is not product code and is never committed.
+3. In the probe, build the smallest setup that reproduces what the spec will do: same SDK, same packages and versions, same configuration files, same commands. Resolve versions with the ecosystem's own tool against the real package source, and pin the exact result. Run every command exactly as the spec will write it, and record exit code and the decisive output lines.
+4. If the needed tool is not available on this machine (for example a service that needs Docker and Docker is not running), say so and ask the user to make it available. Do not write the fact from memory.
+5. Read the result:
+   - It works as planned: record it.
+   - It works only with a different command, flag, package, or setting: the fact changes. If an ADR or an answer already decides the *what* and this is only the *how*, record the working form. If the change touches what an ADR decided, stop and propose a new ADR. If it opens a choice the ADRs and answers do not settle, go back to Phase 2 and ask, with the probe output as evidence.
+   - It fails and no form works: stop and tell the user. The capability cannot be planned as is.
+6. Delete the probe when the group is written.
+
+**Wrappers.** Build and test run only through `scripts/build.sh` and `scripts/test.sh` (see `CLAUDE.md`, Commands). The spec that creates the solution creates both, with the exact invocation the probe proved, including how to run one test. Later specs never write the build or test tool's command directly: they use the wrappers.
+
+**Freshness.** Record the date and the tool versions of the probe in the spec. If the planning session spans days, or the SDK on the machine changes, run the probe again before Phase 4.
 
 ## Phase 3 — Breakdown proposal
 
@@ -110,6 +142,7 @@ Capability: <name>
 
 Order: NN → NN+1 → ...
 Shared decisions: recorded in SPEC NN, referenced by the others.
+Toolchain: probe of <date>, <tool versions>; <N> external facts verified, 0 open.
 Out of this capability: ...
 ```
 
@@ -159,9 +192,10 @@ Follow the structure of `.claude/skills/spec/template.md` and the headings of th
 5. **New names** (`## Nombres nuevos`): every name the spec creates (files, projects, types, members, tests, tables, codes, permissions), in backticks, as `- Crea: ...`. Names the spec mentions but does not create (framework types, packages, names of later specs) go in `- Externos (framework, o fuera de esta spec; no se crean aquí): ...`. `scripts/spec-refs.sh` treats every declared name as expected in this spec and in the specs that depend on it, so a missing name that is not declared is a real finding. Write `ninguno` only if the spec creates nothing.
 6. **Implementation plan**: 3 to 5 steps. Each step leaves the build green and ends with its tests green. Each step names exact files and names.
 7. **Acceptance criteria**: boolean checklist. Each item has a risk class and a verification tag: `- [ ] [crítico|alto|normal] <criterion> — [test] <test location>` (or `` [cmd] `<command>` ``, `[manual: reason]`, `[n/a: reason]`; see `docs/platform/testing.md`). Every `[crítico]` and `[alto]` item, and every bug fix, needs `[test]` (or `[cmd]` when there is no .NET code to test). Always include build, full test-suite, and `scripts/verify-rules.sh` criteria. When the spec changes a module's schema, permissions, menu, endpoints, error codes, or events, include a criterion for the `MODULE.md` update.
-8. **Decisions**: Yes/No with a reason. The first spec of the group holds the shared decisions. A decision that comes from an ADR is written as `**Sí:** <decision> — cerrada por ADR NNNN`, so the verifier and later audits know it is not open.
-9. **Risks** (only if relevant).
-10. **What is not in this spec**.
+8. **Toolchain verification** (`## Verificación de herramientas`): a table with one row per external fact of this spec: fact, exact command run in the probe, observed result (exit code and the decisive output line), and a line with the probe date and tool versions. Every version, package id, command, flag, and configuration key in the plan and in the criteria appears here with an exact value. If the spec has no external fact, write `ninguno` and the reason. Facts already verified in an earlier spec of the group are referenced ("ver SPEC NN"), not repeated.
+9. **Decisions**: Yes/No with a reason. The first spec of the group holds the shared decisions. A decision that comes from an ADR is written as `**Sí:** <decision> — cerrada por ADR NNNN`, so the verifier and later audits know it is not open.
+10. **Risks** (only if relevant).
+11. **What is not in this spec**.
 
 Before saving, check each spec against every hard rule in `CLAUDE.md` (section Hard rules). In particular: a schema change is a `modules/<Module>/db/NNN__slug.sql` script plus the `MODULE.md` update in the same step; new error codes go in `MODULE.md`; every endpoint gets the minimum test set (rule 17).
 
@@ -193,7 +227,8 @@ Show:
 
 ## Hard rules
 
-- Never write code. Only `specs/*.md` files and `ROADMAP.md`.
+- Never write code in the repo. Only `specs/*.md` files and `ROADMAP.md`. The Phase 2b probe lives outside the repo and is deleted.
+- Never write an external fact (version, package, command, flag, configuration key, tool behavior) that was not executed in Phase 2b. Never leave a version or a tool choice to the implementer ("latest", "current", "at implementation time").
 - Never write a file before the user approves the breakdown in Phase 3.
 - Never assume a decision the user did not confirm. Ask in Phase 2.
 - Never reopen a decision recorded as closed in an ADR or an Implemented spec. If it must change, propose a new ADR.

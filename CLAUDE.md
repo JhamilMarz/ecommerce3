@@ -48,9 +48,9 @@ Ecommerce.slnx  Directory.Build.props  Directory.Packages.props
 
 ## Commands
 
-- Build: `dotnet build Ecommerce.slnx --nologo -v q 2>&1 | grep -E "error|Build succeeded|FAILED" | head -n 30`
-- Test (Docker required): `dotnet test Ecommerce.slnx --nologo -v q 2>&1 | grep -E "^\s*Failed [A-Z][A-Za-z0-9_.]+|Passed!|Failed!|error" | head -n 60`
-- One test: `dotnet test <project> --filter "FullyQualifiedName~<TestName>"`
+- Build: `scripts/build.sh`
+- Test (Docker required): `scripts/test.sh`; one test: `scripts/test.sh <test name>`
+- Build and test run only through these two wrappers. Exit code 0 means green; the output is already filtered. Nothing else (pipeline, agents, CI, docs) may call the build or test tool directly. The first spec that creates the solution creates both wrappers, with the exact invocation verified in `/spec-plan`. Until then they do not exist.
 - Rules check: `scripts/verify-rules.sh [base]`
 - Spec checks: `scripts/spec-lint.sh NN[-MM]`, `scripts/spec-refs.sh NN`
 - Local infra: `docker compose up -d` (PostgreSQL only, Standalone mode); `--profile idp` adds Keycloak.
@@ -89,6 +89,9 @@ Each rule is checked by `scripts/verify-rules.sh` (marked [script]), by `tests/E
 17. Every endpoint has integration tests for: success, 400 (if it has input), 401, 403 (missing permission), 404 (if it takes an id), and tenant isolation. [review]
 18. Acceptance criteria follow the risk classes of `docs/platform/testing.md`. Critical criteria assert the exact status code, error code, and database state. [review]
 19. Never weaken, skip, or delete an existing test to get green. [review]
+
+### Specs
+20. Every external fact a spec names (SDK and tool versions, package ids and exact versions, commands and flags, config file keys, required project properties, tool output a script parses) was executed during `/spec-plan` and is recorded with its observed result in `## Verificación de herramientas`. Never from memory, never "latest at implementation time". A fact the planner could not execute is an open question, not a spec line. Checked by `scripts/spec-lint.sh` and `/spec-audit`.
 
 ## Tooling
 
